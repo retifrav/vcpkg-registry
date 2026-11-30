@@ -200,7 +200,7 @@ index 1037d91..b9152ab 100644
      add_subdirectory(generator)
      # Note that we must add Emscripten directory first to ensure the correct
      # headers will be exported upwards.
-@@ -550,3 +547,160 @@ if (DAWN_BUILD_MONOLITHIC_LIBRARY AND DAWN_ENABLE_INSTALL)
+@@ -550,3 +547,168 @@ if (DAWN_BUILD_MONOLITHIC_LIBRARY AND DAWN_ENABLE_INSTALL)
      DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/Dawn"
    )
  endif ()
@@ -283,6 +283,14 @@ index 1037d91..b9152ab 100644
 +foreach(root IN LISTS DAWN_EXPORT_ROOTS)
 +    if(NOT TARGET ${root})
 +        message(FATAL_ERROR "Dawn: target ${root} meant for exporting does not exist")
++    endif()
++endforeach()
++# the C++ headers of the roots need C++20 (std::span, explicit(bool), dependent names without typename),
++# which upstream passes on to consuming projects only through dawncpp_module, the C++20 module interface
++# that the port disables; dawn_headers and dawn_proc are the C API
++foreach(root IN LISTS DAWN_EXPORT_ROOTS)
++    if(NOT root MATCHES "^dawn_(headers|proc)$")
++        target_compile_features(${root} INTERFACE cxx_std_20)
 +    endif()
 +endforeach()
 +dawn_collect_link_closure(DAWN_EXPORT_TARGETS ${DAWN_EXPORT_ROOTS})

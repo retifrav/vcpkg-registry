@@ -11,6 +11,7 @@
 - [Installed targets](#installed-targets)
     - [Headers from src/utils](#headers-from-srcutils)
     - [C++20 module interface](#c20-module-interface)
+    - [C++20 in consuming projects](#c20-in-consuming-projects)
 - [Dawn version hash](#dawn-version-hash)
 - [Error injection](#error-injection)
 - [GCC fixes](#gcc-fixes)
@@ -183,6 +184,14 @@ Since `chromium/8192` `compiler.h` begins with two `#error` checks of Dawn's own
 Since `chromium/7977` `src/dawn/CMakeLists.txt` also builds a C++20 module interface for `webgpu_cpp` (*`dawncpp_module`, an `OBJECT` library with a `CXX_MODULES` file set that `dawncpp_headers` links*), whenever `src/cmake/DawnCompilerChecks.cmake` detects module support, which it does with CMake 3.28 or newer, Ninja and GCC or MSVC (*or Clang with `clang-scan-deps`*), so in practically every vcpkg build. It would then be exported through `dawncpp_headers` without its file set being installed, and a module interface is tied to the compiler and flags it was built with anyway, so the portfile passes `DAWN_SUPPORTS_CXX_MODULES=OFF`: with the result variable already defined, `check_cxx_source_compiles()` skips the check.
 
 Since `chromium/8192` upstream installs `dawncpp_module` itself, inside the same `if(DAWN_SUPPORTS_CXX_MODULES)` block: into the `DawnTargets` export set as `cpp_module`, with its `CXX_MODULES` file set at `DESTINATION "."` (*the package root, which a vcpkg package must not have files in*). So the missing file set is no longer a reason for the `OFF`, but the destination and the requirements on consuming projects (*CMake 3.28, Ninja and a compiler with module support*) still are; enabling it would be a feature of its own.
+
+### C++20 in consuming projects
+
+The installed C++ headers need C++20. The generated `webgpu/webgpu_cpp.h` (*which `dawn/native/DawnNative.h`, `webgpu/webgpu_glfw.h` and the rest of the C++ API include*) includes `<span>` and uses `explicit(false)` and dependent names without `typename` (*`using BufferMapCallback = detail::CallbackTypeBase<…>::Callback;`*), and `dawn/platform/DawnPlatform.h`, `dawn/wire/*.h` and the tint headers fail as C++17 too.
+
+Upstream passes the requirement on to consuming projects only through `dawncpp_module` (*`target_compile_features(dawncpp_module PUBLIC cxx_std_20)`, and `dawncpp_headers` links it as `INTERFACE`*), which the port disables (*see above*), so the exported targets had no compile features at all, and a C++17 project failed in Dawn's headers. Since 2026.11.29 the patch adds `cxx_std_20` as an `INTERFACE` compile feature to every root target except `dawn_headers` and `dawn_proc`, which are the C API. A consuming target with `CMAKE_CXX_STANDARD 17` then gets `-std=c++20`, because CMake uses the highest standard that is required.
+
+On a version update, check that the C++ roots in `share/Dawn/DawnTargets.cmake` have `INTERFACE_COMPILE_FEATURES "cxx_std_20"`, and that `dawn_headers` and `dawn_proc` still have no C++ in their headers. If upstream starts declaring the requirement on `dawncpp_headers` or on the tint targets itself, the patch can drop its part.
 
 ## Dawn version hash
 
