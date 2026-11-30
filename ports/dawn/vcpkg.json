@@ -1,7 +1,7 @@
 {
     "name": "dawn",
     "version": "2026.4.19",
-    "port-version": 1,
+    "port-version": 2,
     "description": "An implementation of the WebGPU standard",
     "homepage": "https://dawn.googlesource.com/dawn",
     "license": "BSD-3-Clause",
@@ -33,7 +33,19 @@
     "default-features":
     [
         "spv-reader",
-        "wgsl-writer"
+        "wgsl-writer",
+        {
+            "name": "wgsl-reader",
+            "platform": "!emscripten"
+        },
+        {
+            "name": "hlsl-writer",
+            "platform": "windows"
+        },
+        {
+            "name": "msl-writer",
+            "platform": "osx | ios"
+        }
     ],
     "features":
     {
@@ -45,20 +57,16 @@
                 "glfw"
             ]
         },
-        "opengl":
-        {
-            "description": "Enable OpenGL backend",
-            "dependencies":
-            [
-                "egl-registry",
-                "opengl-registry"
-            ]
-        },
         "vulkan":
         {
             "description": "Enable Vulkan backend",
             "dependencies":
             [
+                {
+                    "name": "dawn",
+                    "default-features": false,
+                    "features": [ "spv-writer" ]
+                },
                 {
                     "name": "vulkan-headers",
                     "version>=": "2026.1.23"
@@ -68,10 +76,6 @@
                     "version>=": "2026.1.23"
                 }
             ]
-        },
-        "monolithic":
-        {
-            "description": "All the Dawn (not tint?) libraries bundled into one or something, probably don't use this"
         },
         "spv-reader":
         {
@@ -101,13 +105,9 @@
         {
             "description": "Build MSL output writer"
         },
-        "fuzzers":
-        {
-            "description": "Build fuzzers"
-        },
         "skip-building-dawn":
         {
-            "description": "Not building Dawn, only building tint (might be preferable when building for WebAssembly)"
+            "description": "Not building Dawn, only building tint (always the case when building for WebAssembly)"
         }
     }
 }

@@ -22,7 +22,10 @@ For the curl chain (curl, wolfssl, brotli, zlib, zstd, nghttp2, openssl) that gi
 
 - 2026-11-15: a full static `curl` 8.23.0 with wolfSSL, brotli, zlib and zstd on x64-linux took about a minute.
 - 2026-11-16: `xxhash[tool]` with its source already cached took 1.3 s.
+- 2026-11-30: `dawn` 2026.4.19#2 on x64-linux with 16 cores: a tint-only build (`skip-building-dawn`) took 2.4–3 min for the port itself, full Dawn with `vulkan` 6.2 min, the Emscripten (tint-only) build 3.8 min; dependencies (abseil, spirv-tools and the rest) add about 3 min once.
 
 ## What cannot be built here
+
+Full Dawn (`dawn` without `skip-building-dawn`) on Linux: the image has the core X11 headers but not `X11/Xlib-xcb.h` (Debian's `libx11-xcb-dev`), which Dawn includes with its default `DAWN_USE_X11=ON`. Upstream's `find_package(X11)` does not check for it, so before 2026.4.19#2 it failed only when compiling `src/dawn/native/Instance.cpp`; the port's patch now stops at configure with `Dawn: DAWN_USE_X11 is enabled, but these X11 headers were not found`. Until the image has `libx11-xcb-dev`, test everything else by building from a throw-away copy of the port that adds `-DDAWN_USE_X11=OFF`, given as the first `--overlay-ports` (verified 2026-11-30). tint-only and Emscripten builds of `dawn` are not affected.
 
 `boringssl`: its portfile calls `vcpkg_find_acquire_program(NASM)`, which downloads only on Windows hosts, and the image has no `nasm`. Any feature that depends on it can only be tested host-side.
