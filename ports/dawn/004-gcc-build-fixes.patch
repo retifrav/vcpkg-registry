@@ -1,0 +1,37 @@
+diff --git a/src/dawn/common/ityp_array.h b/src/dawn/common/ityp_array.h
+index 9c7e3fdfa..cf710fd9e 100644
+--- a/src/dawn/common/ityp_array.h
++++ b/src/dawn/common/ityp_array.h
+@@ -77,7 +77,9 @@ class array : private ::std::array<Value, Size> {
+     using Base::back;
+     using Base::front;
+ 
+-    bool operator==(const array<Index, Value, Size>& other) const = default;
++    bool operator==(const array<Index, Value, Size>& other) const {
++        return static_cast<const Base&>(*this) == static_cast<const Base&>(other);
++    }
+ };
+ 
+ }  // namespace dawn::ityp
+diff --git a/src/tint/lang/core/intrinsic/type_matchers.h b/src/tint/lang/core/intrinsic/type_matchers.h
+index d89ee23ae..27a28dd10 100644
+--- a/src/tint/lang/core/intrinsic/type_matchers.h
++++ b/src/tint/lang/core/intrinsic/type_matchers.h
+@@ -156,7 +156,7 @@ inline bool MatchVec(intrinsic::MatchState&,
+ }
+ 
+ template <uint32_t N>
+-inline bool MatchVec(intrinsic::MatchState&, const type::Type* ty, const type::Type*& T) {
++inline constexpr bool MatchVec(intrinsic::MatchState&, const type::Type* ty, const type::Type*& T) {
+     if (ty->Is<intrinsic::Any>()) {
+         T = ty;
+         return true;
+@@ -235,7 +235,7 @@ inline bool MatchMat(intrinsic::MatchState&,
+ }
+ 
+ template <uint32_t C, uint32_t R>
+-inline bool MatchMat(intrinsic::MatchState&, const type::Type* ty, const type::Type*& T) {
++inline constexpr bool MatchMat(intrinsic::MatchState&, const type::Type* ty, const type::Type*& T) {
+     if (ty->Is<intrinsic::Any>()) {
+         T = ty;
+         return true;

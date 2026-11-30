@@ -9,6 +9,7 @@ vcpkg_from_git(
         001-dependencies-discovery-and-installation.patch
         #002-string-view-type.patch # if Abseil was built with C++ standard lower than C++17
         003-missing-includes.patch
+        004-gcc-build-fixes.patch
 )
 
 # do not vendor 3rd-party dependencies
