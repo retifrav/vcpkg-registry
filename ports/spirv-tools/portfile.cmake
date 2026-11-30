@@ -34,6 +34,9 @@ vcpkg_cmake_configure(
         -DSPIRV_SKIP_EXECUTABLES=1
         -DSPIRV_SKIP_TESTS=1
         -DSPIRV_TOOLS_BUILD_STATIC=${SPIRV_TOOLS_BUILD_STATIC}
+        # upstream turns warnings into errors by default, so every newer compiler
+        # can break the build (GCC false positive in source/util/timer.h)
+        -DSPIRV_WERROR=0
 )
 
 vcpkg_cmake_install()
