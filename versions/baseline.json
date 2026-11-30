@@ -1348,7 +1348,7 @@
         },
         "vulkan-utility-libraries":
         {
-            "baseline": "2026.1.23",
+            "baseline": "2026.9.18",
             "port-version": 0
         },
         "webp":

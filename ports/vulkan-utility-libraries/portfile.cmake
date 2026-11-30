@@ -1,7 +1,7 @@
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL git@github.com:KhronosGroup/Vulkan-Utility-Libraries.git
-    REF a663eca87ba71294dd4b74ba9d3e64a72d725453 # vulkan-sdk-1.4.341.0
+    REF 57f01541b3959f2528f769043396e882851a7e75 # v1.4.363 # vulkan-sdk-1.4.363.0
     PATCHES
         001-dependencies-discovery.patch
 )
