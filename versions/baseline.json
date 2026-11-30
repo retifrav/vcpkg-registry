@@ -1228,7 +1228,7 @@
         },
         "spirv-headers":
         {
-            "baseline": "2026.4.15",
+            "baseline": "2026.8.26",
             "port-version": 0
         },
         "spirv-tools":
