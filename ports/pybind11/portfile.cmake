@@ -1,3 +1,6 @@
+# it's a header-only library
+set(VCPKG_BUILD_TYPE release)
+
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL git@github.com:pybind/pybind11.git
@@ -17,8 +20,6 @@ vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(CONFIG_PATH "share/cmake/pybind11")
 
 vcpkg_fixup_pkgconfig()
-
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug")
 
 file(
     INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage"

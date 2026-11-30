@@ -1,3 +1,6 @@
+# it's a header-only library
+set(VCPKG_BUILD_TYPE release)
+
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL git@github.com:nlohmann/json.git
@@ -32,7 +35,5 @@ if(EXISTS "${CURRENT_PACKAGES_DIR}/nlohmann_json.natvis")
         "{_IMPORT_PREFIX}/share/nlohmann_json/nlohmann_json.natvis"
     )
 endif()
-
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug")
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.MIT")

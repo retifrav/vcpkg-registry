@@ -1,3 +1,6 @@
+# it's a header-only library
+set(VCPKG_BUILD_TYPE release)
+
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL git@github.com:bfgroup/Lyra.git
@@ -13,8 +16,6 @@ vcpkg_cmake_configure(
 vcpkg_cmake_install()
 
 vcpkg_cmake_config_fixup()
-
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug")
 
 file(
     INSTALL "${SOURCE_PATH}/LICENSE.txt"
