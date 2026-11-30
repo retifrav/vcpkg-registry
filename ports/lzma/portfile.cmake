@@ -42,7 +42,7 @@ vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         ${FEATURE_OPTIONS}
-        -DLZMA_VERSION="${VERSION}"
+        -DLZMA_VERSION=${VERSION}
 )
 
 vcpkg_cmake_install()

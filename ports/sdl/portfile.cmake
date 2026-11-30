@@ -23,7 +23,7 @@ vcpkg_cmake_configure(
         -DSDL_STATIC=${SDL_STATIC}
         -DSDL_SHARED=${SDL_SHARED}
         -DSDL_FORCE_STATIC_VCRT=${FORCE_STATIC_VCRT}
-        -DSDL_INSTALL_CMAKEDIR="cmake"
+        -DSDL_INSTALL_CMAKEDIR=cmake
         -DSDL_LIBC=1
         -DSDL_TEST=0
         -DSDL_INSTALL_TESTS=0

@@ -24,7 +24,7 @@ vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         ${FEATURE_OPTIONS}
-        -DDIRECTX_SHADER_COMPILER_HEXOPS_VERSION="${VERSION}"
+        -DDIRECTX_SHADER_COMPILER_HEXOPS_VERSION=${VERSION}
 )
 
 vcpkg_cmake_install()

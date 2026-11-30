@@ -18,7 +18,7 @@ file(COPY
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-        -DTINYPLY_VERSION="${VERSION}"
+        -DTINYPLY_VERSION=${VERSION}
 )
 
 vcpkg_cmake_install()

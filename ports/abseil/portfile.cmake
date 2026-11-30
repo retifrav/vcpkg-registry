@@ -19,7 +19,7 @@ vcpkg_from_git(
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-        -DABSEIL_VERSION="${VERSION}"
+        -DABSEIL_VERSION=${VERSION}
         -DABSL_BUILD_TEST_HELPERS=0
         -DABSL_BUILD_TESTING=0
         -DABSL_ENABLE_INSTALL=1

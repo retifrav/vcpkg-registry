@@ -23,7 +23,7 @@ file(COPY
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-        -DSTB_VERSION="${VERSION}"
+        -DSTB_VERSION=${VERSION}
 )
 
 vcpkg_cmake_install()

@@ -24,7 +24,7 @@ file(COPY
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-        -DSPZ_VERSION="${VERSION}"
+        -DSPZ_VERSION=${VERSION}
 )
 
 vcpkg_cmake_install()

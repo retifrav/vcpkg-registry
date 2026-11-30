@@ -29,8 +29,8 @@ vcpkg_cmake_configure(
     OPTIONS
         ${FEATURE_OPTIONS}
         -DEXE_SQLITE3=${SQLITE_TOOL}
-        -DNLOHMANN_JSON_ORIGIN="external"
-        -DPROJ_DATA_PATH="share/${PORT}/data"
+        -DNLOHMANN_JSON_ORIGIN=external
+        -DPROJ_DATA_PATH=share/${PORT}/data
         -DBUILD_TESTING=0
         -DBUILD_APPS=0
         -DINSTALL_LEGACY_CMAKE_FILES=0

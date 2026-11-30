@@ -17,7 +17,7 @@ vcpkg_find_acquire_program(PYTHON3)
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-        -DPYTHON_EXECUTABLE="${PYTHON3}"
+        -DPYTHON_EXECUTABLE=${PYTHON3}
         -DDYNAMIC_LOADER=${DYNAMIC_LOADER}
         -DBUILD_TESTS=0
         -DBUILD_CONFORMANCE_TESTS=0

@@ -75,7 +75,7 @@ vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         ${FEATURE_OPTIONS}
-        -DSQLITE_VERSION="${VERSION}"
+        -DSQLITE_VERSION=${VERSION}
     MAYBE_UNUSED_VARIABLES
         IN_MEMORY_VFS
 )

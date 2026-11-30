@@ -39,7 +39,7 @@ vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         ${FEATURE_OPTIONS}
-        -DASIO_VERSION="${VERSION}"
+        -DASIO_VERSION=${VERSION}
 )
 
 vcpkg_cmake_install()

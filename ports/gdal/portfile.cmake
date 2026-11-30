@@ -89,7 +89,7 @@ vcpkg_cmake_configure(
         -DGDAL_USE_HEIF=0
         -DGDAL_USE_ICONV=0
         -DGDAL_USE_IDB=0
-        -DGDAL_USE_INTERNAL_LIBS="OFF" # has to be a string value, as they validate it against a list of "allowed values"
+        -DGDAL_USE_INTERNAL_LIBS=OFF # not 0 like the others, as it is checked against the allowed values ON, OFF and WHEN_NO_EXTERNAL
         -DGDAL_USE_JPEG12_INTERNAL=0
         -DGDAL_USE_JPEG=1
         -DGDAL_USE_JPEG_INTERNAL=0

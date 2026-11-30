@@ -11,7 +11,7 @@ vcpkg_cmake_configure(
     OPTIONS
         -DFMT_TEST=0
         -DFMT_DOC=0
-        -DFMT_CMAKE_DIR="share/fmt"
+        -DFMT_CMAKE_DIR=share/fmt
 )
 
 vcpkg_cmake_install()

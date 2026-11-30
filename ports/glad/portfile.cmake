@@ -120,9 +120,9 @@ list(JOIN GLAD_API "," GLAD_API_STRING)
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}/cmake"
     OPTIONS
-        -DGLAD_VERSION="${VERSION}"
-        -DGLAD_LIBRARY_TYPE="${GLAD_LIBRARY_TYPE}"
-        -DGLAD_API="${GLAD_API_STRING}"
+        -DGLAD_VERSION=${VERSION}
+        -DGLAD_LIBRARY_TYPE=${GLAD_LIBRARY_TYPE}
+        -DGLAD_API=${GLAD_API_STRING}
 )
 
 vcpkg_cmake_install()

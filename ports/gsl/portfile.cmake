@@ -29,7 +29,7 @@ file(COPY
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-        -DGSL_VERSION="${VERSION}"
+        -DGSL_VERSION=${VERSION}
 )
 
 vcpkg_cmake_install()

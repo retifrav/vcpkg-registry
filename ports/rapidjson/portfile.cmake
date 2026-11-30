@@ -28,7 +28,7 @@ vcpkg_cmake_configure(
         -DRAPIDJSON_ENABLE_INSTRUMENTATION_OPT=1
         -DRAPIDJSON_HAS_STDSTRING=1
         -DRAPIDJSON_USE_MEMBERSMAP=0
-        -DRAPIDJSON_VERSION="${VERSION}"
+        -DRAPIDJSON_VERSION=${VERSION}
 )
 
 vcpkg_cmake_install()
