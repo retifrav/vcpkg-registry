@@ -1,7 +1,10 @@
+# it's a header-only library
+set(VCPKG_BUILD_TYPE release)
+
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL git@github.com:KhronosGroup/Vulkan-Headers.git
-    REF b5c8f996196ba4aa6d8f97e52b5d3b6e70f7e4e2 # vulkan-sdk-1.4.341.0
+    REF 6802bb4733b63ed5efd3adb308a6c885ef180ea1 # v1.4.363 # vulkan-sdk-1.4.363.0
 )
 
 vcpkg_cmake_configure(
@@ -15,10 +18,6 @@ vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(
     PACKAGE_NAME "VulkanHeaders"
     CONFIG_PATH "share/cmake/VulkanHeaders"
-)
-
-file(REMOVE_RECURSE
-    "${CURRENT_PACKAGES_DIR}/debug"
 )
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE.md")
