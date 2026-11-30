@@ -40,16 +40,21 @@ if(NOT SKIP_BUILDING_DAWN)
     endif()
 endif()
 
+set(COMMIT_HASH "ab8827bc57b176eeaa89f71324130c02d4d41145") # chromium/7977
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL https://dawn.googlesource.com/dawn
-    REF afd3d886e5dca11c148021ea7ccf0f221c3abb2e # chromium/7802
+    REF ${COMMIT_HASH}
     PATCHES
         001-dependencies-discovery-and-installation.patch
         #002-string-view-type.patch # if Abseil was built with C++ standard lower than C++17
         003-missing-includes.patch
-        004-gcc-build-fixes.patch
 )
+
+# the Dawn version (used in cache keys) is the commit hash, which upstream takes from Git,
+# and there is no Git checkout here, also the file must not have a trailing newline
+set(DAWN_VERSION_FILE "${CURRENT_BUILDTREES_DIR}/dawn-version.txt")
+file(WRITE "${DAWN_VERSION_FILE}" "${COMMIT_HASH}")
 
 # do not vendor 3rd-party dependencies
 file(RENAME
@@ -65,7 +70,10 @@ file(REMOVE_RECURSE
     "${SOURCE_PATH}/third_party_will_be_deleted"
 )
 
-file(COPY "${CMAKE_CURRENT_LIST_DIR}/FindD3D12.cmake" DESTINATION "${SOURCE_PATH}/src/cmake")
+file(
+    COPY "${CMAKE_CURRENT_LIST_DIR}/FindD3D12.cmake"
+    DESTINATION "${SOURCE_PATH}/src/cmake"
+)
 
 vcpkg_find_acquire_program(PYTHON3)
 x_vcpkg_get_python_packages(
@@ -89,9 +97,9 @@ vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
         msl-writer  TINT_BUILD_MSL_WRITER
 )
 
-# does not actually export targets and also installs headers into clearly incorrect path,
-# so we are not using it (and probably no one does, as it simply does not produce a working package),
-# and it is actually patched out in the project too
+# does not actually export targets and also installs headers into clearly incorrect
+# path, so we are not using it (and probably no one does, as it simply does not produce
+# a working package), and it is actually patched out in the project too
 set(USING_DEFAULT_TINT_INSTALLATION 0)
 
 vcpkg_cmake_configure(
@@ -101,6 +109,7 @@ vcpkg_cmake_configure(
         # the one with Jinja2, which the generator needs; otherwise CMake might find a different Python first
         "-DPython3_EXECUTABLE=${PYTHON_VENV}"
         -DDAWN_VERSION=${VERSION}
+        "-DDAWN_VERSION_FILE=${DAWN_VERSION_FILE}"
         -DSKIP_BUILDING_DAWN=${SKIP_BUILDING_DAWN}
         -DDAWN_BUILD_MONOLITHIC_LIBRARY=OFF # the patched installation exports individual Dawn and tint targets
         -DDAWN_BUILD_SAMPLES=0
@@ -108,6 +117,9 @@ vcpkg_cmake_configure(
         -DDAWN_ENABLE_DESKTOP_GL=0 # OpenGL backend is not supported by this port (yet)
         -DDAWN_ENABLE_OPENGLES=0
         -DDAWN_FETCH_DEPENDENCIES=0
+        # otherwise the C++20 module interface of webgpu_cpp is built with Ninja and GCC or MSVC,
+        # and the installation does not export it
+        -DDAWN_SUPPORTS_CXX_MODULES=OFF
         -DTINT_BUILD_CMD_TOOLS=0
         -DTINT_BUILD_FUZZERS=0
         -DTINT_BUILD_GLSL_VALIDATOR=0 # might need to be a feature
@@ -116,6 +128,9 @@ vcpkg_cmake_configure(
         -DTINT_ENABLE_INSTALL=${USING_DEFAULT_TINT_INSTALLATION}
     MAYBE_UNUSED_VARIABLES
         DAWN_FETCH_DEPENDENCIES
+        # Dawn itself is not built with SKIP_BUILDING_DAWN
+        DAWN_SUPPORTS_CXX_MODULES
+        DAWN_VERSION_FILE
 )
 
 vcpkg_cmake_install()
@@ -151,7 +166,9 @@ file(REMOVE_RECURSE
 #   )
 #endif()
 
-# fixing include paths in the tint headers from our installation
+# fixing include paths in the tint headers from our installation,
+# which puts `src/tint/` into `include/tint/` and the headers they need from `src/utils/`
+# into `include/dawn/utils/`
 file(GLOB_RECURSE TINT_HEADERS
     "${CURRENT_PACKAGES_DIR}/include/tint/*.h"
 )
@@ -162,15 +179,35 @@ foreach(TINT_HEADER IN ITEMS ${TINT_HEADERS})
             [=[#include "tint/]=]
         IGNORE_UNCHANGED
     )
-endforeach()
-# the patched installation puts these from `src/utils/` into `include/dawn/utils/`
-foreach(TINT_HEADER IN ITEMS "utils/macros/compiler.h" "utils/result.h")
     vcpkg_replace_string(
-        "${CURRENT_PACKAGES_DIR}/include/tint/${TINT_HEADER}"
-            [=[#include "src/utils/compiler.h"]=]
-            [=[#include "dawn/utils/compiler.h"]=]
+        ${TINT_HEADER}
+            [=[#include "src/utils/]=]
+            [=[#include "dawn/utils/]=]
+        IGNORE_UNCHANGED
     )
 endforeach()
+# every include of `src/` left in the installed headers, or of a `dawn/utils/` header
+# that is not installed, would only fail in the consuming project
+file(GLOB_RECURSE INSTALLED_HEADERS
+    "${CURRENT_PACKAGES_DIR}/include/*.h"
+)
+set(BROKEN_INCLUDES "")
+foreach(INSTALLED_HEADER IN ITEMS ${INSTALLED_HEADERS})
+    file(STRINGS "${INSTALLED_HEADER}" HEADER_INCLUDES REGEX "^[ \t]*#[ \t]*include \"(src|dawn/utils)/")
+    foreach(HEADER_INCLUDE IN ITEMS ${HEADER_INCLUDES})
+        string(REGEX REPLACE "^[ \t]*#[ \t]*include \"([^\"]+)\".*$" "\\1" INCLUDED_FILE "${HEADER_INCLUDE}")
+        if(INCLUDED_FILE MATCHES "^src/" OR NOT EXISTS "${CURRENT_PACKAGES_DIR}/include/${INCLUDED_FILE}")
+            file(RELATIVE_PATH HEADER_PATH "${CURRENT_PACKAGES_DIR}/include" "${INSTALLED_HEADER}")
+            list(APPEND BROKEN_INCLUDES "${HEADER_PATH}: ${INCLUDED_FILE}")
+        endif()
+    endforeach()
+endforeach()
+if(BROKEN_INCLUDES)
+    list(JOIN BROKEN_INCLUDES "\n    " BROKEN_INCLUDES)
+    message(FATAL_ERROR
+        "Installed headers include files that are not installed:\n    ${BROKEN_INCLUDES}"
+    )
+endif()
 
 file(
     INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage"

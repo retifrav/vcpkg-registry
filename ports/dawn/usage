@@ -11,6 +11,9 @@ To use Dawn/tint in your project:
             #
             # tint targets
             dawn::tint_api
+            # `tint::GenerateBindings()` from `<tint/api/helpers/generate_bindings.h>`,
+            # which makes the bindings for the options of the SPIR-V, HLSL and MSL writers
+            dawn::tint_api_helpers
             #
             # there are more Dawn/tint targets available, but you'll have to find out
             # yourself whichever of those you actually need in your project
@@ -23,7 +26,7 @@ To use Dawn/tint in your project:
     endif()
 
     # also, if you are targeting WebAssembly with WebGPU
-    # https://dawn.googlesource.com/dawn/+/refs/heads/chromium/7802/src/emdawnwebgpu/pkg/README.md#targeting-web-only
+    # https://dawn.googlesource.com/dawn/+/refs/heads/chromium/7977/src/emdawnwebgpu/pkg/README.md#targeting-web-only
     if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten") # AND YOUR_PROJECT_ENABLE_WEBGPU
         target_compile_options(${PROJECT_NAME}
             PUBLIC # PRIVATE?
@@ -34,3 +37,7 @@ To use Dawn/tint in your project:
                 "--use-port=emdawnwebgpu"
         )
     endif()
+
+C++ code that calls `tint::spirv::reader::ReadIR()` also needs to include `<tint/lang/core/ir/module.h>`,
+because `<tint/tint.h>` only forward-declares the IR module, which Clang with libc++ (such as Emscripten)
+rejects.

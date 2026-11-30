@@ -1,0 +1,38 @@
+{
+    "dependencies":
+    [
+        "dawn",
+        "spirv-tools"
+    ],
+    "features":
+    {
+        "all-writers":
+        {
+            "description": "tint with every writer, also those that Dawn does not use on this platform",
+            "dependencies":
+            [
+                {
+                    "name": "dawn",
+                    "features":
+                    [
+                        "glsl-writer",
+                        "hlsl-writer",
+                        "msl-writer",
+                        "spv-writer"
+                    ]
+                }
+            ]
+        },
+        "vulkan":
+        {
+            "description": "Dawn with the Vulkan backend",
+            "dependencies":
+            [
+                {
+                    "name": "dawn",
+                    "features": [ "vulkan" ]
+                }
+            ]
+        }
+    }
+}

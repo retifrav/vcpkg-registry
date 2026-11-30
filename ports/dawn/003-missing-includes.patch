@@ -1,5 +1,5 @@
 diff --git a/src/dawn/wire/client/Device.h b/src/dawn/wire/client/Device.h
-index 3d2f6ad182..5d6c5f4b4f 100644
+index 6b1e2a3a0..5b060f809 100644
 --- a/src/dawn/wire/client/Device.h
 +++ b/src/dawn/wire/client/Device.h
 @@ -32,6 +32,7 @@
@@ -8,5 +8,5 @@ index 3d2f6ad182..5d6c5f4b4f 100644
  #include <optional>
 +#include <variant>
  
- #include "dawn/common/LinkedList.h"
- #include "dawn/common/RefCountedWithExternalCount.h"
+ #include "dawn/wire/WireCmd_autogen.h"
+ #include "dawn/wire/client/ApiObjects_autogen.h"

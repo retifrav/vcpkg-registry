@@ -22,5 +22,5 @@ set(VCPKG_ENV_PASSTHROUGH_UNTRACKED
 )
 
 # required, otherwise "Unable to determine toolchain use ... with CMAKE_SYSTEM_NAME Emscripten"
-# and yes, for building the main project you'll yet again need to provide `-DVCPKG_CHAINLOAD_TOOLCHAIN_FILE="$EMSDK/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake"` in CLI
+# and yes, for building the main project you'll yet again need to provide `-DVCPKG_CHAINLOAD_TOOLCHAIN_FILE="/path/to/emscripten-pthreads.cmake"` in CLI
 set(VCPKG_CHAINLOAD_TOOLCHAIN_FILE ${EMSCRIPTEN_TOOLCHAIN_FILE_PATH})

@@ -883,8 +883,8 @@
         },
         "dawn":
         {
-            "baseline": "2026.4.19",
-            "port-version": 2
+            "baseline": "2026.8.26",
+            "port-version": 0
         },
         "dearimgui":
         {

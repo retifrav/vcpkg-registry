@@ -64,6 +64,24 @@
                     "value": false
                 }
             }
+        },
+        {
+            "name": "webassembly-pthreads",
+            "inherits": "vcpkg-default-triplet",
+            "displayName": "WebAssembly with pthreads",
+            "cacheVariables":
+            {
+                "VCPKG_CHAINLOAD_TOOLCHAIN_FILE":
+                {
+                    "type": "FILEPATH",
+                    "value": "${sourceDir}/../../toolchains/emscripten-pthreads.cmake"
+                },
+                "VCPKG_TARGET_TRIPLET":
+                {
+                    "type": "STRING",
+                    "value": "decovar-wasm32-emscripten-pthreads"
+                }
+            }
         }
     ],
     "buildPresets":
@@ -76,6 +94,11 @@
         {
             "name": "vcpkg-windows-x64-static-md",
             "configurePreset": "vcpkg-windows-x64-static-md",
+            "targets": "install"
+        },
+        {
+            "name": "webassembly-pthreads",
+            "configurePreset": "webassembly-pthreads",
             "targets": "install"
         }
     ]
