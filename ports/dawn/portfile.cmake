@@ -40,7 +40,7 @@ if(NOT SKIP_BUILDING_DAWN)
     endif()
 endif()
 
-set(COMMIT_HASH "ab8827bc57b176eeaa89f71324130c02d4d41145") # chromium/7977
+set(COMMIT_HASH "afdeef949122882257993ac2d154b64095949386") # chromium/8192
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL https://dawn.googlesource.com/dawn
@@ -48,11 +48,10 @@ vcpkg_from_git(
     PATCHES
         001-dependencies-discovery-and-installation.patch
         #002-string-view-type.patch # if Abseil was built with C++ standard lower than C++17
-        003-missing-includes.patch
 )
 
 # the Dawn version (used in cache keys) is the commit hash, which upstream takes from Git,
-# and there is no Git checkout here, also the file must not have a trailing newline
+# and there is no Git checkout here
 set(DAWN_VERSION_FILE "${CURRENT_BUILDTREES_DIR}/dawn-version.txt")
 file(WRITE "${DAWN_VERSION_FILE}" "${COMMIT_HASH}")
 
@@ -116,12 +115,14 @@ vcpkg_cmake_configure(
         -DDAWN_BUILD_TESTS=0
         -DDAWN_ENABLE_DESKTOP_GL=0 # OpenGL backend is not supported by this port (yet)
         -DDAWN_ENABLE_OPENGLES=0
+        # upstream enables it in Debug only, so the Debug and Release libraries would differ,
+        # and its API in DawnNative.h is not available to consuming projects anyway
+        -DDAWN_ENABLE_ERROR_INJECTION=OFF
         -DDAWN_FETCH_DEPENDENCIES=0
         # otherwise the C++20 module interface of webgpu_cpp is built with Ninja and GCC or MSVC,
-        # and the installation does not export it
+        # and upstream exports it with its module file set in the package root (see _notes.md)
         -DDAWN_SUPPORTS_CXX_MODULES=OFF
         -DTINT_BUILD_CMD_TOOLS=0
-        -DTINT_BUILD_FUZZERS=0
         -DTINT_BUILD_GLSL_VALIDATOR=0 # might need to be a feature
         -DTINT_BUILD_IR_BINARY=0 # do we need this one? Because apparently now it absolutely requires protobuf, which we didn't(?) need before
         -DTINT_BUILD_TESTS=0
@@ -186,6 +187,25 @@ foreach(TINT_HEADER IN ITEMS ${TINT_HEADERS})
         IGNORE_UNCHANGED
     )
 endforeach()
+# these checks need the definitions of dawn_utils_config, which the patch keeps inside Dawn's own build,
+# and even exported they would fail in a consuming project's Debug configuration, because the exported
+# targets come from the Release one; the tint headers include this header practically everywhere
+vcpkg_replace_string(
+    "${CURRENT_PACKAGES_DIR}/include/dawn/utils/compiler.h"
+        [=[#if !defined(DAWN_HAVE_UTILS_BUILD_CONFIG)
+#error "Something is wrong with the build config. Global defines must be set to use src/utils."
+#endif
+#if !defined(NDEBUG) && !defined(DAWN_ENABLE_ASSERTS)
+// There should only be three combinations of these settings:
+// -          DAWN_ENABLE_ASSERTS = debug build
+// - NDEBUG                       = release build
+// - NDEBUG + DAWN_ENABLE_ASSERTS = release build with dawn_always_assert
+#error "One or both of NDEBUG and DAWN_ENABLE_ASSERTS should always be set."
+#endif
+]=]
+        [=[// (vcpkg) the checks of Dawn's own build configuration are removed from the installed header
+]=]
+)
 # every include of `src/` left in the installed headers, or of a `dawn/utils/` header
 # that is not installed, would only fail in the consuming project
 file(GLOB_RECURSE INSTALLED_HEADERS

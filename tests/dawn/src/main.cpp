@@ -393,8 +393,9 @@ int main()
             // MSL has no binding groups, so they are flattened, as tint's command-line tool does
             options.bindings = tint::GenerateBindings(module, entryPointName, true, true);
             // MSL has no array length of its own, so for the robustness checks on the runtime-sized array
-            // it reads the buffer size from a buffer of sizes (which Dawn would provide), or tint asserts
-            options.array_length_from_constants.ubo_binding = 30;
+            // it reads the buffer size from the immediate data at this offset (which Dawn would provide),
+            // the same offset as tint's command-line tool uses (until 2026.8.26 it was a uniform buffer)
+            options.array_length_from_constants.buffer_sizes_offset = 0x800;
             options.array_length_from_constants.bindpoint_to_size_index.emplace(
                 tint::BindingPoint{ .group = 0, .binding = 0 },
                 0

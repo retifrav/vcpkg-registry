@@ -1,8 +1,8 @@
 diff --git a/src/dawn/native/Pipeline.cpp b/src/dawn/native/Pipeline.cpp
-index af24fbf3d..000295759 100644
+index 3629c21..b14059e 100644
 --- a/src/dawn/native/Pipeline.cpp
 +++ b/src/dawn/native/Pipeline.cpp
-@@ -212,11 +212,11 @@ ResultOrError<ShaderModuleEntryPoint> ValidateProgrammableStage(DeviceBase* devi
+@@ -213,11 +213,11 @@ ResultOrValError<ShaderModuleEntryPoint> ValidateProgrammableStage(
                  DAWN_UNREACHABLE();
          }
  
@@ -17,7 +17,7 @@ index af24fbf3d..000295759 100644
              // There are duplicate initializations
              return DAWN_VALIDATION_ERROR(
 diff --git a/src/dawn/utils/CommandLineParser.cpp b/src/dawn/utils/CommandLineParser.cpp
-index efff9827f..00f76a533 100644
+index 432ee78..52ec7c4 100644
 --- a/src/dawn/utils/CommandLineParser.cpp
 +++ b/src/dawn/utils/CommandLineParser.cpp
 @@ -141,7 +141,7 @@ CommandLineParser::OptionBase::ParseResult CommandLineParser::StringOption::Pars

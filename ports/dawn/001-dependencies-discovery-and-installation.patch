@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index b4a6d1241..55cc43861 100644
+index 1037d91..b9152ab 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -26,27 +26,28 @@
@@ -44,7 +44,7 @@ index b4a6d1241..55cc43861 100644
  option(DAWN_ENABLE_ASAN "Enable address sanitizer" OFF)
  option(DAWN_ENABLE_INSTALL "Enable install step for Dawn libraries" OFF)
  option(DAWN_ENABLE_TSAN "Enable thread sanitizer" OFF)
-@@ -183,27 +186,7 @@ set_if_not_defined(LLVM_SOURCE_DIR "${Dawn_LLVM_SOURCE_DIR}" "Directory to an LL
+@@ -188,25 +191,7 @@ set_if_not_defined(LLVM_SOURCE_DIR "${Dawn_LLVM_SOURCE_DIR}" "Directory to an LL
  
  set_if_not_defined(DAWN_THIRD_PARTY_DIR "${Dawn_SOURCE_DIR}/third_party" "Directory in which to find third-party dependencies.")
  
@@ -55,16 +55,14 @@ index b4a6d1241..55cc43861 100644
 -set_if_not_defined(DAWN_KHRONOS_DIR "${DAWN_THIRD_PARTY_DIR}/khronos" "Directory in which to find Khronos GL headers")
 -set_if_not_defined(DAWN_SWIFTSHADER_DIR "${DAWN_THIRD_PARTY_DIR}/swiftshader" "Directory in which to find swiftshader")
 -set_if_not_defined(DAWN_PROTOBUF_DIR "${DAWN_THIRD_PARTY_DIR}/protobuf" "Directory in which to find protobuf")
--set_if_not_defined(DAWN_LPM_DIR "${DAWN_THIRD_PARTY_DIR}/libprotobuf-mutator/src" "Directory in which to find libprotobuf")
  set_if_not_defined(DAWN_EMDAWNWEBGPU_DIR "${DAWN_THIRD_PARTY_DIR}/emdawnwebgpu" "Directory in which to find Dawn specific Emscripten bindings")
--set_if_not_defined(DAWN_GOOGLETEST_DIR "${DAWN_THIRD_PARTY_DIR}/googletest" "Directory in which to find googletest")
+-set_if_not_defined(DAWN_GOOGLETEST_DIR "${DAWN_THIRD_PARTY_DIR}/googletest/src" "Directory in which to find googletest")
 -set_if_not_defined(DAWN_EGL_REGISTRY_DIR "${DAWN_THIRD_PARTY_DIR}/EGL-Registry/src" "Directory in which to find EGL-Registry")
 -set_if_not_defined(DAWN_OPENGL_REGISTRY_DIR "${DAWN_THIRD_PARTY_DIR}/OpenGL-Registry/src" "Directory in which to find OpenGL-Registry")
 -set_if_not_defined(DAWN_SPIRV_TOOLS_DIR "${DAWN_THIRD_PARTY_DIR}/spirv-tools/src" "Directory in which to find SPIRV-Tools")
 -set_if_not_defined(DAWN_SPIRV_HEADERS_DIR "${DAWN_THIRD_PARTY_DIR}/spirv-headers/src" "Directory in which to find SPIRV-Headers")
 -set_if_not_defined(DAWN_GLSLANG_DIR "${DAWN_THIRD_PARTY_DIR}/glslang/src" "Directory in which to find GLSLang")
 -set_if_not_defined(DAWN_VULKAN_HEADERS_DIR "${DAWN_THIRD_PARTY_DIR}/vulkan-headers/src" "Directory in which to find Vulkan-Headers")
--set_if_not_defined(DAWN_VULKAN_LOADER_DIR "${DAWN_THIRD_PARTY_DIR}/vulkan-loader/src" "Directory in which to find Vulkan-Loader")
 -set_if_not_defined(DAWN_VULKAN_UTILITY_LIBRARIES_DIR "${DAWN_THIRD_PARTY_DIR}/vulkan-utility-libraries/src" "Directory in which to find Vulkan-Utility-Libraries")
 -set_if_not_defined(DAWN_WEBGPU_HEADERS_DIR "${DAWN_THIRD_PARTY_DIR}/webgpu-headers/src" "Directory in which to find webgpu headers")
 -set_if_not_defined(DAWN_AGILITY_SDK_DIR "${DAWN_THIRD_PARTY_DIR}/agility-sdk" "Directory in which to find the D3D12 Agility SDK")
@@ -72,7 +70,7 @@ index b4a6d1241..55cc43861 100644
  
  # Handling of the type of monolithic library to build, if any.
  set(DAWN_BUILD_MONOLITHIC_LIBRARY "STATIC" CACHE STRING "Build monolithic library: SHARED, STATIC, or OFF.")
-@@ -218,6 +201,11 @@ endif()
+@@ -221,6 +206,11 @@ endif()
  if (DAWN_BUILD_MONOLITHIC_LIBRARY AND BUILD_SHARED_LIBS)
      message(FATAL_ERROR "DAWN_BUILD_MONOLITHIC_LIBRARY SHARED/STATIC requires BUILD_SHARED_LIBS=OFF. Otherwise the bundled library will depend on other shared libraries which defeats the purpose.")
  endif()
@@ -84,7 +82,7 @@ index b4a6d1241..55cc43861 100644
  option(DAWN_FETCH_DEPENDENCIES "Use fetch_dawn_dependencies.py as an alternative to using depot_tools" OFF)
  
  if (DAWN_ENABLE_OPENGLES OR DAWN_ENABLE_DESKTOP_GL)
-@@ -278,12 +266,6 @@ option(TINT_ENABLE_BREAK_IN_DEBUGGER "Enable tint::debugger::Break()" OFF)
+@@ -272,12 +262,6 @@ option(TINT_ENABLE_BREAK_IN_DEBUGGER "Enable tint::debugger::Break()" OFF)
  option(TINT_CHECK_CHROMIUM_STYLE "Check for [chromium-style] issues during build" OFF)
  option(TINT_RANDOMIZE_HASHES "Randomize the hash seed value to detect non-deterministic output" OFF)
  
@@ -97,8 +95,8 @@ index b4a6d1241..55cc43861 100644
  message(STATUS "Build type...........: ${CMAKE_BUILD_TYPE}")
  message(STATUS "C++ compiler.........: ${CMAKE_CXX_COMPILER}")
  message(STATUS "CMake generator......: ${CMAKE_GENERATOR}")
-@@ -356,28 +338,6 @@ message(STATUS "Tint randomize hashes: ${TINT_RANDOMIZE_HASHES}")
- message(STATUS "Tint build Mesa: ${TINT_BUILD_MESA}")
+@@ -347,27 +331,6 @@ message(STATUS "Tint build checking [chromium-style]: ${TINT_CHECK_CHROMIUM_STYL
+ message(STATUS "Tint randomize hashes: ${TINT_RANDOMIZE_HASHES}")
  message(STATUS "")
  
 -message(STATUS "Dawn third_party dir: ${DAWN_THIRD_PARTY_DIR}")
@@ -108,7 +106,6 @@ index b4a6d1241..55cc43861 100644
 -message(STATUS "Dawn Khronos dir: ${DAWN_KHRONOS_DIR}")
 -message(STATUS "Dawn Swiftshader dir: ${DAWN_SWIFTSHADER_DIR}")
 -message(STATUS "Dawn Protobuf dir: ${DAWN_PROTOBUF_DIR}")
--message(STATUS "Dawn LPM dir: ${DAWN_LPM_DIR}")
 -message(STATUS "Dawn Emdawnwebgpu dir: ${DAWN_EMDAWNWEBGPU_DIR}")
 -message(STATUS "Dawn Spir-Tools dir: ${DAWN_SPIRV_TOOLS_DIR}")
 -message(STATUS "Dawn Spirv-Headers dir: ${DAWN_SPIRV_HEADERS_DIR}")
@@ -123,22 +120,20 @@ index b4a6d1241..55cc43861 100644
 -message(STATUS "Go exe: ${GO_EXECUTABLE}")
 -message(STATUS "")
 -
- if (TINT_BUILD_FUZZER_VULKAN_SUPPORT AND NOT TINT_BUILD_FUZZERS)
-     message(FATAL_ERROR "Cannot enable TINT_BUILD_FUZZER_VULKAN_SUPPORT without enabling TINT_BUILD_FUZZERS")
- endif()
-@@ -404,8 +364,8 @@ target_include_directories(dawn_public_config INTERFACE
+ # Much of the backend code is shared among desktop OpenGL and OpenGL ES
+ if (${DAWN_ENABLE_DESKTOP_GL} OR ${DAWN_ENABLE_OPENGLES})
+     set(DAWN_ENABLE_OPENGL ON)
+@@ -390,7 +353,7 @@ target_include_directories(dawn_public_config INTERFACE
  # The internal config contains additional path but includes the dawn_public_config include paths
  add_library(dawn_internal_config INTERFACE)
  target_include_directories(dawn_internal_config INTERFACE
--    "${PROJECT_SOURCE_DIR}"
 -    "${DAWN_BUILD_GEN_DIR}/src"
-+    "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}>"
 +    "$<BUILD_INTERFACE:${DAWN_BUILD_GEN_DIR}/src>"
  )
- target_link_libraries(dawn_internal_config INTERFACE dawn_public_config)
- 
-@@ -484,26 +444,60 @@ endif()
- set(TINT_LIB_FUZZING_ENGINE_LINK_OPTIONS "" CACHE STRING "Used by OSS-Fuzz to control, via link options, which fuzzing engine should be used")
+ target_link_libraries(dawn_internal_config INTERFACE
+     dawn_public_config
+@@ -462,26 +425,60 @@ endif()
+ ################################################################################
  
  set(TINT_ROOT_SOURCE_DIR   ${PROJECT_SOURCE_DIR})
 -set(TINT_SPIRV_HEADERS_DIR ${DAWN_SPIRV_HEADERS_DIR})
@@ -205,7 +200,7 @@ index b4a6d1241..55cc43861 100644
      add_subdirectory(generator)
      # Note that we must add Emscripten directory first to ensure the correct
      # headers will be exported upwards.
-@@ -573,3 +567,160 @@ if (DAWN_BUILD_MONOLITHIC_LIBRARY AND DAWN_ENABLE_INSTALL)
+@@ -550,3 +547,160 @@ if (DAWN_BUILD_MONOLITHIC_LIBRARY AND DAWN_ENABLE_INSTALL)
      DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/Dawn"
    )
  endif ()
@@ -367,7 +362,7 @@ index b4a6d1241..55cc43861 100644
 +    DESTINATION "share/${PROJECT_NAME}"
 +)
 diff --git a/generator/CMakeLists.txt b/generator/CMakeLists.txt
-index 865ba2a7c..cc928ec05 100644
+index a3ce13c..c9d43ab 100644
 --- a/generator/CMakeLists.txt
 +++ b/generator/CMakeLists.txt
 @@ -118,7 +118,7 @@ function(DawnGenerator)
@@ -380,7 +375,7 @@ index 865ba2a7c..cc928ec05 100644
              list(APPEND jsons "${filename}")
          elseif (extension MATCHES "(js)")
 diff --git a/src/cmake/DawnCompilerExtraFlags.cmake b/src/cmake/DawnCompilerExtraFlags.cmake
-index c37bbf36d..99375d4e6 100644
+index 2296515..eb43271 100644
 --- a/src/cmake/DawnCompilerExtraFlags.cmake
 +++ b/src/cmake/DawnCompilerExtraFlags.cmake
 @@ -72,8 +72,8 @@ function(common_compile_options target)
@@ -394,7 +389,16 @@ index c37bbf36d..99375d4e6 100644
      )
    endif ()
  
-@@ -93,7 +93,7 @@ function(common_compile_options target)
+@@ -87,13 +87,13 @@ function(common_compile_options target)
+       if (COMPILER_IS_CLANG)
+         target_compile_options(${target}
+           PUBLIC
+-            "-Wno-gcc-compat"
+-            "-Wno-unreachable-code-break"
+-            "-Wno-nullability-extension"
++            "$<BUILD_INTERFACE:-Wno-gcc-compat>"
++            "$<BUILD_INTERFACE:-Wno-unreachable-code-break>"
++            "$<BUILD_INTERFACE:-Wno-nullability-extension>"
          )
        endif ()
        target_compile_options(${target} PUBLIC
@@ -404,7 +408,7 @@ index c37bbf36d..99375d4e6 100644
      endif ()
    endif ()
 diff --git a/src/cmake/DawnConfig.cmake.in b/src/cmake/DawnConfig.cmake.in
-index 8bfeda55b..112c17c59 100644
+index 8bfeda5..112c17c 100644
 --- a/src/cmake/DawnConfig.cmake.in
 +++ b/src/cmake/DawnConfig.cmake.in
 @@ -31,4 +31,30 @@
@@ -440,19 +444,24 @@ index 8bfeda55b..112c17c59 100644
 +
 +check_required_components(@PROJECT_NAME@)
 diff --git a/src/dawn/CMakeLists.txt b/src/dawn/CMakeLists.txt
-index 8590daddb..a7c4f99e4 100644
+index e847ee6..c944570 100644
 --- a/src/dawn/CMakeLists.txt
 +++ b/src/dawn/CMakeLists.txt
-@@ -29,12 +29,21 @@
+@@ -29,15 +29,26 @@
  # Dawn version
  ###############################################################################
  
 +# without a version file the generator takes `git rev-parse HEAD` in the source directory,
 +# which outside of a Dawn checkout gives either nothing or the commit of an unrelated repository
 +# that the source directory happens to be in; the file has to contain a 40-character commit hash
-+# and nothing else (not even a trailing newline)
 +set(DAWN_VERSION_FILE "" CACHE FILEPATH "File with the Dawn commit hash to use as the Dawn version")
-+set(DAWN_VERSION_GENERATOR_PARAMETERS "--dawn-dir" "${Dawn_SOURCE_DIR}")
++set(DAWN_VERSION_GENERATOR_PARAMETERS
++    "gen"
++    "--dawn-dir"
++    "${Dawn_SOURCE_DIR}"
++    "--version-json"
++    "${Dawn_SOURCE_DIR}/src/dawn/dawn_version.json"
++)
 +if(DAWN_VERSION_FILE)
 +    list(APPEND DAWN_VERSION_GENERATOR_PARAMETERS "--version-file" "${DAWN_VERSION_FILE}")
 +endif()
@@ -460,23 +469,26 @@ index 8590daddb..a7c4f99e4 100644
  DawnGenerator(
      SCRIPT "${Dawn_SOURCE_DIR}/generator/dawn_version_generator.py"
      PRINT_NAME "Dawn version based utilities"
-     OUTPUT_HEADERS DAWN_VERSION_AUTOGEN_HEADERS
--    EXTRA_PARAMETERS "--dawn-dir"
+     OUTPUT_HEADERS DAWN_VERSION_GEN_HEADERS
+-    EXTRA_PARAMETERS "gen"
+-         "--dawn-dir"
 -         "${Dawn_SOURCE_DIR}"
+-         "--version-json"
+-         "${Dawn_SOURCE_DIR}/src/dawn/dawn_version.json"
 +    EXTRA_PARAMETERS ${DAWN_VERSION_GENERATOR_PARAMETERS}
  )
  
  dawn_add_library(
-@@ -63,7 +72,7 @@ dawn_add_library(
+@@ -66,7 +77,7 @@ dawn_add_library(
      HEADER_ONLY
      UTILITY_TARGET dawn_internal_config
      HEADERS
 -        "${DAWN_INCLUDE_DIR}/webgpu/webgpu.h"
 +        "$<BUILD_INTERFACE:${DAWN_INCLUDE_DIR}/webgpu/webgpu.h>"
+         ${DAWN_VERSION_GEN_HEADERS}
          ${DAWN_HEADERS_GEN_HEADERS}
      DEPENDS
-         dawn_public_config
-@@ -93,9 +102,9 @@ dawn_add_library(
+@@ -98,9 +109,9 @@ dawn_add_library(
      HEADER_ONLY
      UTILITY_TARGET dawn_internal_config
      HEADERS
@@ -489,7 +501,7 @@ index 8590daddb..a7c4f99e4 100644
          ${DAWNCPP_HEADERS_GEN_HEADERS}
      DEPENDS
          dawn::dawn_headers
-@@ -205,8 +214,8 @@ if (NOT EMSCRIPTEN)
+@@ -220,8 +231,8 @@ if (NOT EMSCRIPTEN)
      dawn_proc
      UTILITY_TARGET dawn_internal_config
      HEADERS
@@ -501,7 +513,7 @@ index 8590daddb..a7c4f99e4 100644
        "${DAWNPROC_GEN_SOURCES}"
      DEPENDS
 diff --git a/src/dawn/glfw/CMakeLists.txt b/src/dawn/glfw/CMakeLists.txt
-index f3bca8c5a..e9a3204d9 100644
+index f3bca8c..e9a3204 100644
 --- a/src/dawn/glfw/CMakeLists.txt
 +++ b/src/dawn/glfw/CMakeLists.txt
 @@ -26,7 +26,7 @@
@@ -514,10 +526,10 @@ index f3bca8c5a..e9a3204d9 100644
  set(sources)
  set(conditional_public_depends)
 diff --git a/src/dawn/native/CMakeLists.txt b/src/dawn/native/CMakeLists.txt
-index d3d619bab..1d77afb47 100644
+index d34a9a4..a34cbd0 100644
 --- a/src/dawn/native/CMakeLists.txt
 +++ b/src/dawn/native/CMakeLists.txt
-@@ -36,8 +36,8 @@ DawnJSONGenerator(
+@@ -37,8 +37,8 @@ DawnJSONGenerator(
  )
  
  set(headers
@@ -528,7 +540,7 @@ index d3d619bab..1d77afb47 100644
  )
  
  set(private_headers
-@@ -280,6 +280,25 @@ set(conditional_public_depends)
+@@ -283,6 +283,25 @@ set(conditional_public_depends)
  
  if (DAWN_USE_X11)
      find_package(X11 REQUIRED)
@@ -554,7 +566,7 @@ index d3d619bab..1d77afb47 100644
      list(APPEND private_headers
          "X11Functions.h"
      )
-@@ -326,7 +345,7 @@ endif()
+@@ -329,7 +348,7 @@ endif()
  
  if (DAWN_ENABLE_D3D11 OR DAWN_ENABLE_D3D12)
      list(APPEND headers
@@ -563,7 +575,7 @@ index d3d619bab..1d77afb47 100644
      )
      list(APPEND private_headers
          "d3d/BackendD3D.h"
-@@ -366,7 +385,7 @@ endif()
+@@ -369,7 +388,7 @@ endif()
  
  if (DAWN_ENABLE_D3D11)
      list(APPEND headers
@@ -572,7 +584,7 @@ index d3d619bab..1d77afb47 100644
      )
      list(APPEND private_headers
          "d3d11/BackendD3D11.h"
-@@ -426,7 +445,7 @@ endif()
+@@ -430,7 +449,7 @@ endif()
  
  if (DAWN_ENABLE_D3D12)
      list(APPEND headers
@@ -581,7 +593,7 @@ index d3d619bab..1d77afb47 100644
      )
      list(APPEND private_headers
          "d3d12/BackendD3D12.h"
-@@ -517,7 +536,7 @@ endif()
+@@ -521,7 +540,7 @@ endif()
  
  if (DAWN_ENABLE_METAL)
      list(APPEND headers
@@ -590,7 +602,7 @@ index d3d619bab..1d77afb47 100644
      )
      list(APPEND private_headers
          "metal/BackendMTL.h"
-@@ -584,7 +603,7 @@ endif()
+@@ -595,7 +614,7 @@ endif()
  
  if (DAWN_ENABLE_NULL)
      list(APPEND headers
@@ -599,7 +611,7 @@ index d3d619bab..1d77afb47 100644
      )
      list(APPEND private_headers
          "null/DeviceNull.h"
-@@ -596,8 +615,8 @@ endif()
+@@ -607,8 +626,8 @@ endif()
  
  if (DAWN_ENABLE_WEBGPU_ON_WEBGPU)
      list(APPEND headers
@@ -610,7 +622,7 @@ index d3d619bab..1d77afb47 100644
      )
      list(APPEND private_headers
          "webgpu/BackendWGPU.h"
-@@ -683,7 +702,7 @@ if (DAWN_ENABLE_OPENGL)
+@@ -694,7 +713,7 @@ if (DAWN_ENABLE_OPENGL)
      )
  
      list(APPEND headers
@@ -619,7 +631,7 @@ index d3d619bab..1d77afb47 100644
      )
      list(APPEND private_headers
          ${DAWN_NATIVE_OPENGL_AUTOGEN_HEADERS}
-@@ -761,7 +780,7 @@ endif()
+@@ -772,7 +791,7 @@ endif()
  
  if (DAWN_ENABLE_VULKAN)
      list(APPEND headers
@@ -628,7 +640,7 @@ index d3d619bab..1d77afb47 100644
      )
      list(APPEND private_headers
          "vulkan/BackendVk.h"
-@@ -860,6 +879,8 @@ if (DAWN_ENABLE_VULKAN)
+@@ -871,6 +890,8 @@ if (DAWN_ENABLE_VULKAN)
      list(APPEND conditional_public_depends
          Vulkan::Headers
          Vulkan::UtilityHeaders
@@ -637,7 +649,7 @@ index d3d619bab..1d77afb47 100644
      )
  
      if (ANDROID)
-@@ -885,12 +906,6 @@ if (DAWN_ENABLE_VULKAN)
+@@ -896,12 +917,6 @@ if (DAWN_ENABLE_VULKAN)
      endif()
  endif()
  
@@ -651,7 +663,7 @@ index d3d619bab..1d77afb47 100644
  list(APPEND dawn_component_srcs "DawnNative.cpp")
  if (DAWN_ENABLE_D3D11 OR DAWN_ENABLE_D3D12)
 diff --git a/src/dawn/node/CMakeLists.txt b/src/dawn/node/CMakeLists.txt
-index f28474bfa..e6b680905 100644
+index f28474b..e6b6809 100644
 --- a/src/dawn/node/CMakeLists.txt
 +++ b/src/dawn/node/CMakeLists.txt
 @@ -89,7 +89,7 @@ endfunction()
@@ -664,7 +676,7 @@ index f28474bfa..e6b680905 100644
      "ManualConstructors.h"
      "Module.cpp"
 diff --git a/src/dawn/partition_alloc/CMakeLists.txt b/src/dawn/partition_alloc/CMakeLists.txt
-index bb0561394..54f66cf98 100644
+index bb05613..54f66cf 100644
 --- a/src/dawn/partition_alloc/CMakeLists.txt
 +++ b/src/dawn/partition_alloc/CMakeLists.txt
 @@ -31,9 +31,9 @@ dawn_add_library(
@@ -682,7 +694,7 @@ index bb0561394..54f66cf98 100644
 -target_include_directories(partition_alloc INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
 +target_include_directories(partition_alloc INTERFACE "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>")
 diff --git a/src/dawn/platform/CMakeLists.txt b/src/dawn/platform/CMakeLists.txt
-index 34648c971..6103a922c 100644
+index f10affb..dacad0c 100644
 --- a/src/dawn/platform/CMakeLists.txt
 +++ b/src/dawn/platform/CMakeLists.txt
 @@ -29,8 +29,8 @@ dawn_add_library(
@@ -697,7 +709,7 @@ index 34648c971..6103a922c 100644
      "WorkerThread.h"
      "metrics/HistogramMacros.h"
 diff --git a/src/dawn/wire/CMakeLists.txt b/src/dawn/wire/CMakeLists.txt
-index 1aa417d16..32ec16a60 100644
+index a37cae9..3a1b375 100644
 --- a/src/dawn/wire/CMakeLists.txt
 +++ b/src/dawn/wire/CMakeLists.txt
 @@ -33,10 +33,10 @@ DawnJSONGenerator(
@@ -716,7 +728,7 @@ index 1aa417d16..32ec16a60 100644
  
  set(private_headers
 diff --git a/src/tint/CMakeLists.txt b/src/tint/CMakeLists.txt
-index 489e2e9a0..963b21c6d 100644
+index e44652b..103a52e 100644
 --- a/src/tint/CMakeLists.txt
 +++ b/src/tint/CMakeLists.txt
 @@ -59,8 +59,8 @@ endif()
@@ -794,7 +806,7 @@ index 489e2e9a0..963b21c6d 100644
    tint_core_compile_options(${TARGET})
  endfunction()
  
-@@ -524,17 +540,22 @@ function(tint_target_add_external_dependencies TARGET KIND)
+@@ -478,17 +494,22 @@ function(tint_target_add_external_dependencies TARGET KIND)
  
        if(NOT MSVC)
          target_compile_options(${TARGET} PUBLIC
@@ -819,10 +831,10 @@ index 489e2e9a0..963b21c6d 100644
 +      if(D3D12_FOUND)
 +        target_include_directories(${TARGET} PRIVATE ${D3D12_INCLUDE_DIR}) # ${D3D12_INCLUDE_DIRS} for the full list
 +      endif()
-     elseif(${DEPENDENCY} STREQUAL "dxcompiler-for-fuzzer")
-       if(TINT_BUILD_FUZZERS AND DAWN_USE_BUILT_DXC) # TODO: and target arch is not x86
-         target_link_libraries(${TARGET} PRIVATE dxcompiler)
-@@ -587,12 +608,6 @@ function(tint_target_add_external_dependencies TARGET KIND)
+     elseif(${DEPENDENCY} STREQUAL "glslang")
+       target_link_libraries(${TARGET} PRIVATE glslang)
+       if(NOT MSVC)
+@@ -526,12 +547,6 @@ function(tint_target_add_external_dependencies TARGET KIND)
        target_link_libraries(${TARGET} PRIVATE
          SPIRV-Tools-opt
        )
@@ -835,7 +847,7 @@ index 489e2e9a0..963b21c6d 100644
      elseif(${DEPENDENCY} STREQUAL "thread")
        find_package(Threads REQUIRED)
        target_link_libraries(${TARGET} PRIVATE Threads::Threads)
-@@ -753,16 +768,18 @@ add_library(libtint ALIAS tint_api)
+@@ -632,16 +647,18 @@ add_library(libtint ALIAS tint_api)
  ################################################################################
  # Install rules
  ################################################################################
@@ -868,7 +880,7 @@ index 489e2e9a0..963b21c6d 100644
 +#  endforeach ()
 +#endif()
 diff --git a/src/tint/api/tint_api_test.cc b/src/tint/api/tint_api_test.cc
-index c05bca2a0..b1e4f1a97 100644
+index c05bca2..b1e4f1a 100644
 --- a/src/tint/api/tint_api_test.cc
 +++ b/src/tint/api/tint_api_test.cc
 @@ -30,7 +30,7 @@
@@ -881,7 +893,7 @@ index c05bca2a0..b1e4f1a97 100644
  
  namespace tint {
 diff --git a/src/tint/cmd/common/helper.cc b/src/tint/cmd/common/helper.cc
-index 14beae302..3c1948e63 100644
+index 4c75399..e0e91b2 100644
 --- a/src/tint/cmd/common/helper.cc
 +++ b/src/tint/cmd/common/helper.cc
 @@ -39,7 +39,7 @@
@@ -894,7 +906,7 @@ index 14beae302..3c1948e63 100644
  #endif
  
 diff --git a/src/tint/cmd/fuzz/ir/dis/main.cc b/src/tint/cmd/fuzz/ir/dis/main.cc
-index 53b2bf1eb..212ba6af8 100644
+index a7784ad..597e4dd 100644
 --- a/src/tint/cmd/fuzz/ir/dis/main.cc
 +++ b/src/tint/cmd/fuzz/ir/dis/main.cc
 @@ -30,7 +30,7 @@
@@ -907,11 +919,11 @@ index 53b2bf1eb..212ba6af8 100644
  #include "src/tint/cmd/common/helper.h"
  #include "src/tint/lang/core/ir/binary/decode.h"
 diff --git a/src/tint/cmd/tint/main.cc b/src/tint/cmd/tint/main.cc
-index 534696e67..d88eb34f0 100644
+index 4813dab..a36d58e 100644
 --- a/src/tint/cmd/tint/main.cc
 +++ b/src/tint/cmd/tint/main.cc
-@@ -34,7 +34,7 @@
- #include <vector>
+@@ -36,7 +36,7 @@
+ #include "src/utils/compiler.h"
  
  #if TINT_BUILD_SPV_READER || TINT_BUILD_SPV_WRITER
 -#include "spirv-tools/libspirv.hpp"
@@ -920,7 +932,7 @@ index 534696e67..d88eb34f0 100644
  
  #include "src/tint/api/common/substitute_overrides_config.h"
 diff --git a/src/tint/lang/hlsl/validate/validate.cc b/src/tint/lang/hlsl/validate/validate.cc
-index ef69931d9..f7fe0ab9e 100644
+index 9e9a50b..60e9926 100644
 --- a/src/tint/lang/hlsl/validate/validate.cc
 +++ b/src/tint/lang/hlsl/validate/validate.cc
 @@ -51,7 +51,7 @@ TINT_BEGIN_DISABLE_ALL_WARNINGS();
@@ -933,7 +945,7 @@ index ef69931d9..f7fe0ab9e 100644
  
  // Disable warnings about old-style casts which result from using
 diff --git a/src/tint/lang/spirv/reader/common/helper_test.h b/src/tint/lang/spirv/reader/common/helper_test.h
-index 18b6bb961..714069f7a 100644
+index 18b6bb9..714069f 100644
 --- a/src/tint/lang/spirv/reader/common/helper_test.h
 +++ b/src/tint/lang/spirv/reader/common/helper_test.h
 @@ -31,7 +31,7 @@
@@ -946,10 +958,10 @@ index 18b6bb961..714069f7a 100644
  
  namespace tint::spirv::reader {
 diff --git a/src/tint/lang/spirv/reader/parser/parser.cc b/src/tint/lang/spirv/reader/parser/parser.cc
-index 742442567..6c06b586b 100644
+index d5dffd8..3fea6ba 100644
 --- a/src/tint/lang/spirv/reader/parser/parser.cc
 +++ b/src/tint/lang/spirv/reader/parser/parser.cc
-@@ -50,9 +50,9 @@ TINT_BEGIN_DISABLE_WARNING(SIGN_CONVERSION);
+@@ -51,9 +51,9 @@ TINT_BEGIN_DISABLE_WARNING(SIGN_CONVERSION);
  TINT_BEGIN_DISABLE_WARNING(WEAK_VTABLES);
  TINT_BEGIN_DISABLE_WARNING(UNSAFE_BUFFER_USAGE);
  TINT_BEGIN_DISABLE_WARNING(LIFETIME_SAFETY_INVALIDATION);
@@ -963,7 +975,7 @@ index 742442567..6c06b586b 100644
  TINT_END_DISABLE_WARNING(UNSAFE_BUFFER_USAGE);
  TINT_END_DISABLE_WARNING(WEAK_VTABLES);
 diff --git a/src/tint/lang/spirv/validate/validate.cc b/src/tint/lang/spirv/validate/validate.cc
-index ed3745700..b72e88f4f 100644
+index ed37457..b72e88f 100644
 --- a/src/tint/lang/spirv/validate/validate.cc
 +++ b/src/tint/lang/spirv/validate/validate.cc
 @@ -32,7 +32,7 @@
@@ -976,7 +988,7 @@ index ed3745700..b72e88f4f 100644
  
  namespace tint::spirv::validate {
 diff --git a/src/tint/lang/spirv/validate/validate.h b/src/tint/lang/spirv/validate/validate.h
-index fe968e7f7..168b407c6 100644
+index fe968e7..168b407 100644
 --- a/src/tint/lang/spirv/validate/validate.h
 +++ b/src/tint/lang/spirv/validate/validate.h
 @@ -30,7 +30,7 @@
@@ -989,7 +1001,7 @@ index fe968e7f7..168b407c6 100644
  
  namespace tint::spirv::validate {
 diff --git a/src/tint/lang/spirv/writer/common/helper_test.h b/src/tint/lang/spirv/writer/common/helper_test.h
-index a53fe859b..990a574ac 100644
+index d52c418..86255ab 100644
 --- a/src/tint/lang/spirv/writer/common/helper_test.h
 +++ b/src/tint/lang/spirv/writer/common/helper_test.h
 @@ -34,7 +34,7 @@
@@ -1000,9 +1012,9 @@ index a53fe859b..990a574ac 100644
 +#include <spirv-tools/libspirv.hpp>
  #include "src/tint/lang/core/ir/builder.h"
  #include "src/tint/lang/core/ir/disassembler.h"
- #include "src/tint/lang/core/ir/validator.h"
+ #include "src/tint/lang/core/ir/validator/validate.h"
 diff --git a/src/tint/lang/spirv/writer/common/spv_dump_test.cc b/src/tint/lang/spirv/writer/common/spv_dump_test.cc
-index b69923ab6..ae1053f6f 100644
+index b69923a..ae1053f 100644
 --- a/src/tint/lang/spirv/writer/common/spv_dump_test.cc
 +++ b/src/tint/lang/spirv/writer/common/spv_dump_test.cc
 @@ -27,7 +27,7 @@
@@ -1015,7 +1027,7 @@ index b69923ab6..ae1053f6f 100644
  
  namespace tint::spirv::writer {
 diff --git a/src/utils/CMakeLists.txt b/src/utils/CMakeLists.txt
-index 5fde89d18..817d2c628 100644
+index fc1ae26..af23273 100644
 --- a/src/utils/CMakeLists.txt
 +++ b/src/utils/CMakeLists.txt
 @@ -47,6 +47,9 @@ if (WIN32)
@@ -1028,11 +1040,33 @@ index 5fde89d18..817d2c628 100644
  set(sources
      "assert.cc"
      "log.cc"
+@@ -57,15 +60,17 @@ set(conditional_private_depends)
+ 
+ add_subdirectory(chromium_test_compat)
+ 
++# dawn_utils_config gets exported (dawn_shared_utils links it as PUBLIC), but its source path
++# and its definitions are only meant for building Dawn and tint, not for consuming projects
+ add_library(dawn_utils_config INTERFACE)
+-target_include_directories(dawn_utils_config INTERFACE "${PROJECT_SOURCE_DIR}")
++target_include_directories(dawn_utils_config INTERFACE "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}>")
+ add_dependencies(dawn_utils_config dawn_warnings_config)
+-target_compile_definitions(dawn_utils_config INTERFACE "DAWN_HAVE_UTILS_BUILD_CONFIG")
++target_compile_definitions(dawn_utils_config INTERFACE "$<BUILD_INTERFACE:DAWN_HAVE_UTILS_BUILD_CONFIG>")
+ if (DAWN_ALWAYS_ASSERT OR IS_DEBUG_BUILD)
+-    target_compile_definitions(dawn_utils_config INTERFACE "DAWN_ENABLE_ASSERTS")
++    target_compile_definitions(dawn_utils_config INTERFACE "$<BUILD_INTERFACE:DAWN_ENABLE_ASSERTS>")
+ endif()
+ if (WIN32)
+-    target_compile_definitions(dawn_utils_config INTERFACE "NOMINMAX" "WIN32_LEAN_AND_MEAN")
++    target_compile_definitions(dawn_utils_config INTERFACE "$<BUILD_INTERFACE:NOMINMAX>" "$<BUILD_INTERFACE:WIN32_LEAN_AND_MEAN>")
+ endif()
+ 
+ dawn_add_library(
 diff --git a/tools/android/webgpu/src/main/cpp/CMakeLists.txt b/tools/android/webgpu/src/main/cpp/CMakeLists.txt
-index 7d0735a2c..046bace66 100644
+index 7d1f535..8b8135d 100644
 --- a/tools/android/webgpu/src/main/cpp/CMakeLists.txt
 +++ b/tools/android/webgpu/src/main/cpp/CMakeLists.txt
-@@ -50,7 +50,7 @@ DawnJSONGenerator(
+@@ -58,7 +58,7 @@ DawnJSONGenerator(
      OUTPUT_HEADERS WEBGPU_JNI_HEADERS
  )
  

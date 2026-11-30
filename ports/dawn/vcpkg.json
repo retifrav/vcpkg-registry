@@ -1,6 +1,6 @@
 {
     "name": "dawn",
-    "version": "2026.8.26",
+    "version": "2026.11.29",
     "description": "An implementation of the WebGPU standard",
     "homepage": "https://dawn.googlesource.com/dawn",
     "license": "BSD-3-Clause",

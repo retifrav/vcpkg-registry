@@ -24,6 +24,7 @@ For the curl chain (curl, wolfssl, brotli, zlib, zstd, nghttp2, openssl) that gi
 - 2026-11-16: `xxhash[tool]` with its source already cached took 1.3 s.
 - 2026-11-30: `dawn` 2026.4.19#2 on x64-linux with 16 cores: a tint-only build (`skip-building-dawn`) took 2.4–3 min for the port itself, full Dawn with `vulkan` 6.2 min, the Emscripten (tint-only) build 3.8 min; dependencies (abseil, spirv-tools and the rest) add about 3 min once.
 - 2026-11-30: `dawn` 2026.8.26 on x64-linux with 16 cores, port only: full Dawn with the default features 4.5 min, with `vulkan` and `glsl-writer` 5.4 min, tint-only with all the readers and writers 2.9 min, the Emscripten (tint-only) build 3.7 min; dependencies once per triplet: spirv-tools about 2 min, abseil 21–31 s.
+- 2026-11-30: `dawn` 2026.11.29 on x64-linux with 16 cores, port only: full Dawn with the default features 5.2 min, with `vulkan` and all the writers 4.5 min (*the second build in the same buildtrees root*), tint-only with all the readers and writers 3.4 min, the Emscripten (tint-only) build 4.3 min; dependencies once per triplet: spirv-tools 2.1–2.2 min, abseil 25–41 s. The smoke test's Vulkan run found the host's GPU (*the container had `/dev/nvidia*` that day*), so it covered a real Vulkan adapter and not only the Null one.
 
 ## Dawn and the X11 headers
 

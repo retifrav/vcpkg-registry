@@ -26,7 +26,7 @@ To use Dawn/tint in your project:
     endif()
 
     # also, if you are targeting WebAssembly with WebGPU
-    # https://dawn.googlesource.com/dawn/+/refs/heads/chromium/7977/src/emdawnwebgpu/pkg/README.md#targeting-web-only
+    # https://dawn.googlesource.com/dawn/+/refs/heads/chromium/8192/src/emdawnwebgpu/pkg/README.md#targeting-web-only
     if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten") # AND YOUR_PROJECT_ENABLE_WEBGPU
         target_compile_options(${PROJECT_NAME}
             PUBLIC # PRIVATE?
