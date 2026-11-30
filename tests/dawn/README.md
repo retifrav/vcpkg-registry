@@ -31,7 +31,7 @@ $ ./install/vcpkg-default-triplet/bin/dawn-test
 With the features:
 
 ``` sh
-$ cmake --preset vcpkg-default-triplet -DVCPKG_MANIFEST_FEATURES='vulkan;all-writers'
+$ cmake --preset vcpkg-default-triplet -DVCPKG_MANIFEST_FEATURES="vulkan;all-writers"
 ```
 
 The presets build Release only. The Debug configuration (*which links the libraries with the `d` postfix*) can reuse the packages that the Release one has installed:
