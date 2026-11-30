@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index b69ec9fb..aeee9750 100644
+index b69ec9f..59154f5 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -14,7 +14,11 @@
+@@ -14,7 +14,13 @@
  
  cmake_minimum_required(VERSION 3.22.1)
  
@@ -12,10 +12,12 @@ index b69ec9fb..aeee9750 100644
 +project(spirv-tools
 +    VERSION "${SPIRV_TOOLS_VERSION}"
 +)
++
++set(CMAKE_DEBUG_POSTFIX "d" CACHE STRING "Filename postfix for libraries under DEBUG configuration")
  
  # Avoid a bug in CMake 3.22.1. By default it will set -std=c++11 for
  # targets in test/*, when those tests need -std=c++17.
-@@ -28,7 +32,6 @@ endif()
+@@ -28,7 +34,6 @@ endif()
  
  set_property(GLOBAL PROPERTY USE_FOLDERS ON)
  
@@ -23,7 +25,7 @@ index b69ec9fb..aeee9750 100644
  set(SPIRV_TOOLS "SPIRV-Tools")
  
  include(GNUInstallDirs)
-@@ -167,20 +170,51 @@ endif()
+@@ -167,20 +172,51 @@ endif()
  #
  # Ideally, all of these will go away - see https://github.com/KhronosGroup/SPIRV-Tools/issues/3909.
  option(ENABLE_EXCEPTIONS_ON_MSVC "Build SPIRV-TOOLS with c++ exceptions enabled in MSVC" ON)
@@ -89,7 +91,7 @@ index b69ec9fb..aeee9750 100644
  
  function(spvtools_default_compile_options TARGET)
    target_compile_options(${TARGET} PRIVATE ${SPIRV_WARNINGS})
-@@ -232,19 +266,8 @@ function(spvtools_default_compile_options TARGET)
+@@ -232,19 +268,8 @@ function(spvtools_default_compile_options TARGET)
    endif()
  endfunction()
  
@@ -110,7 +112,7 @@ index b69ec9fb..aeee9750 100644
  
  # Check type annotations in Perl code. Assumes mypy.
  add_custom_target(spirv-tools-check-python-types
-@@ -279,20 +302,23 @@ else()
+@@ -279,20 +304,23 @@ else()
    endmacro()
  endif()
  
@@ -140,7 +142,7 @@ index b69ec9fb..aeee9750 100644
        "find_dependency(${SPIRV_TOOLS})\n"
        "include(\${CMAKE_CURRENT_LIST_DIR}/${TARGET}Targets.cmake)\n"
        "set(${TARGET}_LIBRARIES ${TARGET})\n"
-@@ -357,8 +383,8 @@ endif()
+@@ -357,8 +385,8 @@ endif()
  add_subdirectory(source)
  add_subdirectory(tools)
  
@@ -151,8 +153,12 @@ index b69ec9fb..aeee9750 100644
  
  if(ENABLE_SPIRV_TOOLS_INSTALL)
    install(
-@@ -369,6 +395,30 @@ if(ENABLE_SPIRV_TOOLS_INSTALL)
+@@ -367,8 +395,36 @@ if(ENABLE_SPIRV_TOOLS_INSTALL)
+       ${CMAKE_CURRENT_SOURCE_DIR}/include/spirv-tools/libspirv.hpp
+       ${CMAKE_CURRENT_SOURCE_DIR}/include/spirv-tools/optimizer.hpp
        ${CMAKE_CURRENT_SOURCE_DIR}/include/spirv-tools/linker.hpp
++      # upstream installs the SPIRV-Tools-lint library, but not its header
++      ${CMAKE_CURRENT_SOURCE_DIR}/include/spirv-tools/linter.hpp
      DESTINATION
        ${CMAKE_INSTALL_INCLUDEDIR}/spirv-tools/)
 +
@@ -164,6 +170,9 @@ index b69ec9fb..aeee9750 100644
 +      ${SPIRV_TOOLS_SOURCE_HEADERS_OPT}
 +      ${SPIRV_TOOLS_SOURCE_HEADERS_UTIL}
 +    )
++    # the precompiled header sources are only for building SPIRV-Tools itself,
++    # and pch_source.h includes source/val/ headers, which are not installed
++    list(FILTER SPIRV_TOOLS_SOURCE_HEADERS EXCLUDE REGEX "/pch_source[^/]*\\.h$")
 +    foreach(header ${SPIRV_TOOLS_SOURCE_HEADERS})
 +        file(RELATIVE_PATH rel_file_path "${CMAKE_CURRENT_SOURCE_DIR}" "${header}")
 +        get_filename_component(rel_path "${rel_file_path}" DIRECTORY)
@@ -173,7 +182,6 @@ index b69ec9fb..aeee9750 100644
 +    install(
 +      FILES
 +        ${CMAKE_BINARY_DIR}/core_tables_header.inc
-+        #${CMAKE_BINARY_DIR}/NonSemanticShaderDebugInfo100.h # not there anymore?
 +        ${CMAKE_BINARY_DIR}/OpenCLDebugInfo100.h
 +      DESTINATION
 +        ${CMAKE_INSTALL_INCLUDEDIR}/spirv-tools/
@@ -182,7 +190,7 @@ index b69ec9fb..aeee9750 100644
  endif(ENABLE_SPIRV_TOOLS_INSTALL)
  
  if (NOT "${SPIRV_SKIP_TESTS}")
-@@ -376,46 +426,3 @@ if (NOT "${SPIRV_SKIP_TESTS}")
+@@ -376,46 +432,3 @@ if (NOT "${SPIRV_SKIP_TESTS}")
             COMMAND Python3::Interpreter utils/check_copyright.py
             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
  endif()
@@ -230,7 +238,7 @@ index b69ec9fb..aeee9750 100644
 -      ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
 -endif()
 diff --git a/external/CMakeLists.txt b/external/CMakeLists.txt
-index eb4e69e5..0dba9f0a 100644
+index eb4e69e..0dba9f0 100644
 --- a/external/CMakeLists.txt
 +++ b/external/CMakeLists.txt
 @@ -72,28 +72,6 @@ if (SPIRV_TOOLS_USE_MIMALLOC)
@@ -263,7 +271,7 @@ index eb4e69e5..0dba9f0a 100644
    # Find gmock if we can. If it's not already configured, then try finding
    # it in external/googletest.
 diff --git a/source/CMakeLists.txt b/source/CMakeLists.txt
-index 8e918de0..a3c19f93 100644
+index d45a221..3c0871f 100644
 --- a/source/CMakeLists.txt
 +++ b/source/CMakeLists.txt
 @@ -12,6 +12,13 @@
@@ -280,7 +288,7 @@ index 8e918de0..a3c19f93 100644
  set(VIMSYNTAX_PROCESSING_SCRIPT "${spirv-tools_SOURCE_DIR}/utils/vim/generate_syntax.py")
  set(XML_REGISTRY_PROCESSING_SCRIPT "${spirv-tools_SOURCE_DIR}/utils/generate_registry_tables.py")
  set(LANG_HEADER_PROCESSING_SCRIPT "${spirv-tools_SOURCE_DIR}/utils/generate_language_headers.py")
-@@ -158,13 +165,6 @@ set_source_files_properties(
+@@ -167,13 +174,6 @@ set_source_files_properties(
    ${CMAKE_CURRENT_SOURCE_DIR}/pch_source.cpp
    PROPERTIES OBJECT_DEPENDS "${PCH_DEPENDS}")
  
@@ -294,7 +302,7 @@ index 8e918de0..a3c19f93 100644
  set(SPIRV_SOURCES
    ${spirv-tools_SOURCE_DIR}/include/spirv-tools/libspirv.h
  
-@@ -337,51 +337,35 @@ function(spirv_tools_default_target_options target)
+@@ -347,51 +347,35 @@ function(spirv_tools_default_target_options target)
    add_dependencies(${target} core_tables extinst_tables)
  endfunction()
  
@@ -368,7 +376,7 @@ index 8e918de0..a3c19f93 100644
      endforeach()
    endif()
  endif()
-@@ -390,14 +374,19 @@ if(ENABLE_SPIRV_TOOLS_INSTALL)
+@@ -400,14 +384,19 @@ if(ENABLE_SPIRV_TOOLS_INSTALL)
    if (SPIRV_TOOLS_USE_MIMALLOC AND (NOT SPIRV_TOOLS_BUILD_STATIC OR SPIRV_TOOLS_USE_MIMALLOC_IN_STATIC_BUILD))
      list(APPEND SPIRV_TOOLS_TARGETS mimalloc-static)
    endif()
@@ -390,7 +398,7 @@ index 8e918de0..a3c19f93 100644
      "if(TARGET ${SPIRV_TOOLS})\n"
      "    set(${SPIRV_TOOLS}_LIBRARIES ${SPIRV_TOOLS})\n"
 diff --git a/source/diff/CMakeLists.txt b/source/diff/CMakeLists.txt
-index 2bd61060..f6556b5d 100644
+index 2bd6106..f6556b5 100644
 --- a/source/diff/CMakeLists.txt
 +++ b/source/diff/CMakeLists.txt
 @@ -22,7 +22,7 @@ if (SPIRV_TOOLS_USE_MIMALLOC AND (NOT SPIRV_TOOLS_BUILD_STATIC OR SPIRV_TOOLS_US
@@ -412,7 +420,7 @@ index 2bd61060..f6556b5d 100644
  target_link_libraries(SPIRV-Tools-diff
    PUBLIC SPIRV-Tools-opt)
 diff --git a/source/fuzz/CMakeLists.txt b/source/fuzz/CMakeLists.txt
-index a3e03957..bd341b49 100644
+index 95391f5..405ae8b 100644
 --- a/source/fuzz/CMakeLists.txt
 +++ b/source/fuzz/CMakeLists.txt
 @@ -464,7 +464,7 @@ if(SPIRV_BUILD_FUZZER)
@@ -423,9 +431,18 @@ index a3e03957..bd341b49 100644
 +        PUBLIC ${SPIRV_TOOLS}
          PUBLIC SPIRV-Tools-opt
          PUBLIC SPIRV-Tools-reduce
-         PUBLIC protobuf::libprotobuf)
+         PUBLIC $<BUILD_LOCAL_INTERFACE:protobuf::libprotobuf>)
+@@ -483,7 +483,7 @@ if(SPIRV_BUILD_FUZZER)
+       export(EXPORT SPIRV-Tools-fuzzTargets FILE SPIRV-Tools-fuzzTarget.cmake)
+ 
+       spvtools_config_package_dir(SPIRV-Tools-fuzz PACKAGE_DIR)
+-      install(EXPORT SPIRV-Tools-fuzzTargets FILE SPIRV-Tools-fuzzTarget.cmake
++      install(EXPORT SPIRV-Tools-fuzzTargets FILE SPIRV-Tools-fuzzTargets.cmake
+             DESTINATION ${PACKAGE_DIR})
+ 
+       spvtools_generate_config_file(SPIRV-Tools-fuzz)
 diff --git a/source/fuzz/transformation_move_instruction_down.cpp b/source/fuzz/transformation_move_instruction_down.cpp
-index 4d5d9f0c..06a9a7fb 100644
+index 4d5d9f0..06a9a7f 100644
 --- a/source/fuzz/transformation_move_instruction_down.cpp
 +++ b/source/fuzz/transformation_move_instruction_down.cpp
 @@ -16,7 +16,7 @@
@@ -438,7 +455,7 @@ index 4d5d9f0c..06a9a7fb 100644
  namespace spvtools {
  namespace fuzz {
 diff --git a/source/latest_version_glsl_std_450_header.h b/source/latest_version_glsl_std_450_header.h
-index bed1f250..fea930f8 100644
+index bed1f25..fea930f 100644
 --- a/source/latest_version_glsl_std_450_header.h
 +++ b/source/latest_version_glsl_std_450_header.h
 @@ -15,6 +15,6 @@
@@ -450,7 +467,7 @@ index bed1f250..fea930f8 100644
  
  #endif  // SOURCE_LATEST_VERSION_GLSL_STD_450_HEADER_H_
 diff --git a/source/latest_version_opencl_std_header.h b/source/latest_version_opencl_std_header.h
-index 90ff9c03..60780c2d 100644
+index 90ff9c0..60780c2 100644
 --- a/source/latest_version_opencl_std_header.h
 +++ b/source/latest_version_opencl_std_header.h
 @@ -15,6 +15,6 @@
@@ -462,7 +479,7 @@ index 90ff9c03..60780c2d 100644
  
  #endif  // SOURCE_LATEST_VERSION_OPENCL_STD_HEADER_H_
 diff --git a/source/latest_version_spirv_header.h b/source/latest_version_spirv_header.h
-index f6ab5c84..6342ea80 100644
+index f6ab5c8..6342ea8 100644
 --- a/source/latest_version_spirv_header.h
 +++ b/source/latest_version_spirv_header.h
 @@ -15,6 +15,6 @@
@@ -474,7 +491,7 @@ index f6ab5c84..6342ea80 100644
  
  #endif  // SOURCE_LATEST_VERSION_SPIRV_HEADER_H_
 diff --git a/source/link/CMakeLists.txt b/source/link/CMakeLists.txt
-index 5fd89c38..f20b2900 100644
+index 5fd89c3..f20b290 100644
 --- a/source/link/CMakeLists.txt
 +++ b/source/link/CMakeLists.txt
 @@ -11,7 +11,7 @@
@@ -487,7 +504,7 @@ index 5fd89c38..f20b2900 100644
    linker.cpp
  )
 diff --git a/source/lint/CMakeLists.txt b/source/lint/CMakeLists.txt
-index c2636ae5..003e76ad 100644
+index c2636ae..003e76a 100644
 --- a/source/lint/CMakeLists.txt
 +++ b/source/lint/CMakeLists.txt
 @@ -20,7 +20,7 @@ set(SPIRV_TOOLS_LINT_SOURCES
@@ -509,10 +526,10 @@ index c2636ae5..003e76ad 100644
  target_link_libraries(SPIRV-Tools-lint
    PUBLIC SPIRV-Tools-opt)
 diff --git a/source/opt/CMakeLists.txt b/source/opt/CMakeLists.txt
-index a0ca5b84..22840014 100644
+index 61483f3..65627de 100644
 --- a/source/opt/CMakeLists.txt
 +++ b/source/opt/CMakeLists.txt
-@@ -265,7 +265,7 @@ if (SPIRV_TOOLS_USE_MIMALLOC AND (NOT SPIRV_TOOLS_BUILD_STATIC OR SPIRV_TOOLS_US
+@@ -267,7 +267,7 @@ if (SPIRV_TOOLS_USE_MIMALLOC AND (NOT SPIRV_TOOLS_BUILD_STATIC OR SPIRV_TOOLS_US
    list(APPEND SPIRV_TOOLS_OPT_SOURCES ${spirv-tools_SOURCE_DIR}/source/mimalloc.cpp)
  endif()
  
@@ -521,7 +538,7 @@ index a0ca5b84..22840014 100644
  
  if (SPIRV_TOOLS_USE_MIMALLOC AND (NOT SPIRV_TOOLS_BUILD_STATIC OR SPIRV_TOOLS_USE_MIMALLOC_IN_STATIC_BUILD))
    target_link_libraries(SPIRV-Tools-opt PRIVATE mimalloc-static)
-@@ -281,7 +281,7 @@ target_include_directories(SPIRV-Tools-opt
+@@ -283,7 +283,7 @@ target_include_directories(SPIRV-Tools-opt
  )
  # We need the assembling and disassembling functionalities in the main library.
  target_link_libraries(SPIRV-Tools-opt
@@ -531,7 +548,7 @@ index a0ca5b84..22840014 100644
  set_property(TARGET SPIRV-Tools-opt PROPERTY FOLDER "SPIRV-Tools libraries")
  spvtools_check_symbol_exports(SPIRV-Tools-opt)
 diff --git a/source/opt/composite.cpp b/source/opt/composite.cpp
-index 2b4dca25..be9a04a0 100644
+index 2b4dca2..be9a04a 100644
 --- a/source/opt/composite.cpp
 +++ b/source/opt/composite.cpp
 @@ -20,7 +20,7 @@
@@ -544,7 +561,7 @@ index 2b4dca25..be9a04a0 100644
  namespace spvtools {
  namespace opt {
 diff --git a/source/opt/dead_insert_elim_pass.cpp b/source/opt/dead_insert_elim_pass.cpp
-index f985e4c2..829467c0 100644
+index f985e4c..829467c 100644
 --- a/source/opt/dead_insert_elim_pass.cpp
 +++ b/source/opt/dead_insert_elim_pass.cpp
 @@ -19,7 +19,7 @@
@@ -557,7 +574,7 @@ index f985e4c2..829467c0 100644
  namespace spvtools {
  namespace opt {
 diff --git a/source/opt/graphics_robust_access_pass.cpp b/source/opt/graphics_robust_access_pass.cpp
-index 15076ec0..b18ff390 100644
+index 15076ec..b18ff39 100644
 --- a/source/opt/graphics_robust_access_pass.cpp
 +++ b/source/opt/graphics_robust_access_pass.cpp
 @@ -151,7 +151,7 @@
@@ -570,7 +587,7 @@ index 15076ec0..b18ff390 100644
  #include "types.h"
  
 diff --git a/source/opt/resolve_binding_conflicts_pass.cpp b/source/opt/resolve_binding_conflicts_pass.cpp
-index 18ea2e59..8f5b4481 100644
+index 18ea2e5..8f5b448 100644
 --- a/source/opt/resolve_binding_conflicts_pass.cpp
 +++ b/source/opt/resolve_binding_conflicts_pass.cpp
 @@ -24,7 +24,7 @@
@@ -583,7 +600,7 @@ index 18ea2e59..8f5b4481 100644
  namespace spvtools {
  namespace opt {
 diff --git a/source/opt/split_combined_image_sampler_pass.cpp b/source/opt/split_combined_image_sampler_pass.cpp
-index b5d3d654..328b1905 100644
+index b5d3d65..328b190 100644
 --- a/source/opt/split_combined_image_sampler_pass.cpp
 +++ b/source/opt/split_combined_image_sampler_pass.cpp
 @@ -25,7 +25,7 @@
@@ -596,7 +613,7 @@ index b5d3d654..328b1905 100644
  namespace spvtools {
  namespace opt {
 diff --git a/source/reduce/CMakeLists.txt b/source/reduce/CMakeLists.txt
-index b631e9d0..0ed79da2 100644
+index b631e9d..3b96627 100644
 --- a/source/reduce/CMakeLists.txt
 +++ b/source/reduce/CMakeLists.txt
 @@ -77,7 +77,7 @@ set(SPIRV_TOOLS_REDUCE_SOURCES
@@ -617,11 +634,20 @@ index b631e9d0..0ed79da2 100644
    PUBLIC SPIRV-Tools-opt)
  
  set_property(TARGET SPIRV-Tools-reduce PROPERTY FOLDER "SPIRV-Tools libraries")
+@@ -100,7 +100,7 @@ if(ENABLE_SPIRV_TOOLS_INSTALL)
+   export(EXPORT SPIRV-Tools-reduceTargets FILE SPIRV-Tools-reduceTarget.cmake)
+ 
+   spvtools_config_package_dir(SPIRV-Tools-reduce PACKAGE_DIR)
+-  install(EXPORT SPIRV-Tools-reduceTargets FILE SPIRV-Tools-reduceTarget.cmake
++  install(EXPORT SPIRV-Tools-reduceTargets FILE SPIRV-Tools-reduceTargets.cmake
+   	DESTINATION ${PACKAGE_DIR})
+ 
+   spvtools_generate_config_file(SPIRV-Tools-reduce)
 diff --git a/source/val/validate_builtins.cpp b/source/val/validate_builtins.cpp
-index 5e913d43..7eb90c21 100644
+index 891b8b3..f41398d 100644
 --- a/source/val/validate_builtins.cpp
 +++ b/source/val/validate_builtins.cpp
-@@ -32,7 +32,7 @@
+@@ -33,7 +33,7 @@
  #include "source/val/instruction.h"
  #include "source/val/validate.h"
  #include "source/val/validation_state.h"
@@ -631,25 +657,31 @@ index 5e913d43..7eb90c21 100644
  namespace spvtools {
  namespace val {
 diff --git a/source/val/validate_extensions.cpp b/source/val/validate_extensions.cpp
-index 831823bd..90c71749 100644
+index 73998be..45543a6 100644
 --- a/source/val/validate_extensions.cpp
 +++ b/source/val/validate_extensions.cpp
-@@ -32,8 +32,8 @@
+@@ -33,11 +33,11 @@
  #include "source/val/validate.h"
  #include "source/val/validation_state.h"
  #include "spirv-tools/libspirv.h"
+-#include "spirv/unified1/ArmExperimentalMLOperations.h"
 -#include "spirv/unified1/NonSemanticClspvReflection.h"
+-#include "spirv/unified1/NonSemanticDebugPrintf.h"
+-#include "spirv/unified1/NonSemanticGraphDebugInfo.h"
 -#include "spirv/unified1/NonSemanticShaderDebugInfo.h"
++#include <spirv/unified1/ArmExperimentalMLOperations.h>
 +#include <spirv/unified1/NonSemanticClspvReflection.h>
++#include <spirv/unified1/NonSemanticDebugPrintf.h>
++#include <spirv/unified1/NonSemanticGraphDebugInfo.h>
 +#include <spirv/unified1/NonSemanticShaderDebugInfo.h>
  
  namespace spvtools {
  namespace val {
 diff --git a/test/CMakeLists.txt b/test/CMakeLists.txt
-index 2627f9a7..83b3b79d 100644
+index 4a352a8..abf0f03 100644
 --- a/test/CMakeLists.txt
 +++ b/test/CMakeLists.txt
-@@ -170,18 +170,18 @@ spvtools_pch(TEST_SOURCES pch_test)
+@@ -177,13 +177,13 @@ spvtools_pch(TEST_SOURCES pch_test)
  add_spvtools_unittest(
    TARGET spirv_unit_tests
    SRCS ${TEST_SOURCES}
@@ -658,12 +690,16 @@ index 2627f9a7..83b3b79d 100644
  
  add_spvtools_unittest(
    TARGET c_interface
+   SKIP_EFFCEE ON
    SRCS c_interface_test.cpp
 -  LIBS ${SPIRV_TOOLS_FULL_VISIBILITY})
 +  LIBS ${SPIRV_TOOLS})
  
  add_spvtools_unittest(
    TARGET c_interface_shared
+@@ -193,8 +193,8 @@ add_spvtools_unittest(
+   # first place.  The C interface test doesn't need it.
+   SKIP_EFFCEE ON
    SRCS c_interface_test.cpp
 -  LIBS ${SPIRV_TOOLS}-shared
 -  ENVIRONMENT PATH=$<TARGET_FILE_DIR:${SPIRV_TOOLS}-shared>)
@@ -672,7 +708,7 @@ index 2627f9a7..83b3b79d 100644
  
  add_spvtools_unittest(
    TARGET cpp_interface
-@@ -192,7 +192,7 @@ if (${SPIRV_TIMER_ENABLED})
+@@ -205,7 +205,7 @@ if (${SPIRV_TIMER_ENABLED})
  add_spvtools_unittest(
    TARGET timer
    SRCS timer_test.cpp
@@ -682,7 +718,7 @@ index 2627f9a7..83b3b79d 100644
  
  
 diff --git a/test/cpp_interface_test.cpp b/test/cpp_interface_test.cpp
-index 222f44f6..046cd471 100644
+index 222f44f..046cd47 100644
 --- a/test/cpp_interface_test.cpp
 +++ b/test/cpp_interface_test.cpp
 @@ -19,7 +19,7 @@
@@ -695,7 +731,7 @@ index 222f44f6..046cd471 100644
  namespace spvtools {
  namespace {
 diff --git a/test/ext_inst.arm_motion_engine_test.cpp b/test/ext_inst.arm_motion_engine_test.cpp
-index a4fa7be4..e22641cf 100644
+index a4fa7be..e22641c 100644
 --- a/test/ext_inst.arm_motion_engine_test.cpp
 +++ b/test/ext_inst.arm_motion_engine_test.cpp
 @@ -16,7 +16,7 @@
@@ -708,7 +744,7 @@ index a4fa7be4..e22641cf 100644
  #include "test/unit_spirv.h"
  
 diff --git a/test/ext_inst.tosa_test.cpp b/test/ext_inst.tosa_test.cpp
-index 2a506bd6..a471dc23 100644
+index 2a506bd..a471dc2 100644
 --- a/test/ext_inst.tosa_test.cpp
 +++ b/test/ext_inst.tosa_test.cpp
 @@ -16,7 +16,7 @@
@@ -721,7 +757,7 @@ index 2a506bd6..a471dc23 100644
  #include "test/unit_spirv.h"
  
 diff --git a/test/fuzzers/CMakeLists.txt b/test/fuzzers/CMakeLists.txt
-index e1fe516a..2d442f45 100644
+index e1fe516..2d442f4 100644
 --- a/test/fuzzers/CMakeLists.txt
 +++ b/test/fuzzers/CMakeLists.txt
 @@ -43,14 +43,14 @@ if (${SPIRV_BUILD_LIBFUZZER_TARGETS})
@@ -748,7 +784,7 @@ index e1fe516a..2d442f45 100644
    endif()
  endif()
 diff --git a/test/tools/CMakeLists.txt b/test/tools/CMakeLists.txt
-index 37fe2b97..da046d52 100644
+index 37fe2b9..da046d5 100644
 --- a/test/tools/CMakeLists.txt
 +++ b/test/tools/CMakeLists.txt
 @@ -22,7 +22,7 @@ add_test(NAME spirv-tools_spirv_test_framework_unittests
@@ -761,7 +797,7 @@ index 37fe2b97..da046d52 100644
  
  add_subdirectory(opt)
 diff --git a/test/tools/objdump/CMakeLists.txt b/test/tools/objdump/CMakeLists.txt
-index 46fae21a..3b4980a7 100644
+index 46fae21..3b4980a 100644
 --- a/test/tools/objdump/CMakeLists.txt
 +++ b/test/tools/objdump/CMakeLists.txt
 @@ -19,5 +19,5 @@ add_spvtools_unittest(
@@ -772,10 +808,10 @@ index 46fae21a..3b4980a7 100644
 +    LIBS ${SPIRV_TOOLS} SPIRV-Tools-opt
    DEFINES TESTING=1)
 diff --git a/test/val/CMakeLists.txt b/test/val/CMakeLists.txt
-index 550a5b28..4b5364dd 100644
+index 73ed334..39f7186 100644
 --- a/test/val/CMakeLists.txt
 +++ b/test/val/CMakeLists.txt
-@@ -57,21 +57,21 @@ add_spvtools_unittest(TARGET val_abcde
+@@ -59,21 +59,21 @@ add_spvtools_unittest(TARGET val_abcde
         val_ext_inst_test.cpp
         val_ext_inst_debug_test.cpp
         ${VAL_TEST_COMMON_SRCS}
@@ -800,7 +836,7 @@ index 550a5b28..4b5364dd 100644
    PCH_FILE pch_test_val
  )
  
-@@ -98,7 +98,7 @@ add_spvtools_unittest(TARGET val_fghijklmnop
+@@ -101,7 +101,7 @@ add_spvtools_unittest(TARGET val_fghijklmnop
         val_pipe_test.cpp
         val_primitives_test.cpp
         ${VAL_TEST_COMMON_SRCS}
@@ -809,7 +845,7 @@ index 550a5b28..4b5364dd 100644
    PCH_FILE pch_test_val
  )
  
-@@ -116,6 +116,6 @@ add_spvtools_unittest(TARGET val_rstuvw
+@@ -120,6 +120,6 @@ add_spvtools_unittest(TARGET val_rstuvw
         val_validation_state_test.cpp
         val_version_test.cpp
         ${VAL_TEST_COMMON_SRCS}
@@ -818,7 +854,7 @@ index 550a5b28..4b5364dd 100644
    PCH_FILE pch_test_val
  )
 diff --git a/tools/CMakeLists.txt b/tools/CMakeLists.txt
-index b1fad95c..705b6914 100644
+index b1fad95..705b691 100644
 --- a/tools/CMakeLists.txt
 +++ b/tools/CMakeLists.txt
 @@ -51,20 +51,20 @@ endfunction()

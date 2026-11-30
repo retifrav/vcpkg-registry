@@ -5,7 +5,7 @@ vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL git@github.com:KhronosGroup/SPIRV-Tools.git
-    REF 0539c81f69a3daeb706fd3477dca61435b475156 # v2026.2 # vulkan-sdk-1.4.350.0 # vulkan-sdk-1.4.350.1
+    REF ef96ed763b43b59b33b31b362f09a02b729fa1c9 # v2026.4 # vulkan-sdk-1.4.363.0
     PATCHES
         001-single-target-dependencies-and-installation.patch
 )
@@ -13,11 +13,6 @@ vcpkg_from_git(
 vcpkg_find_acquire_program(PYTHON3)
 get_filename_component(PYTHON3_DIR "${PYTHON3}" DIRECTORY)
 vcpkg_add_to_path("${PYTHON3_DIR}")
-
-set(SPIRV_TOOLS_BUILD_STATIC 1)
-if(NOT VCPKG_TARGET_IS_WINDOWS)
-    string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" SPIRV_TOOLS_BUILD_STATIC)
-endif()
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
@@ -33,7 +28,7 @@ vcpkg_cmake_configure(
         -DSKIP_SPIRV_TOOLS_INSTALL=0
         -DSPIRV_SKIP_EXECUTABLES=1
         -DSPIRV_SKIP_TESTS=1
-        -DSPIRV_TOOLS_BUILD_STATIC=${SPIRV_TOOLS_BUILD_STATIC}
+        -DSPIRV_TOOLS_BUILD_STATIC=1 # always static, see vcpkg_check_linkage() above
         # upstream turns warnings into errors by default, so every newer compiler
         # can break the build (GCC false positive in source/util/timer.h)
         -DSPIRV_WERROR=0
@@ -44,6 +39,11 @@ vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(
     PACKAGE_NAME "SPIRV-Tools"
     CONFIG_PATH "lib/cmake/SPIRV-Tools"
+    DO_NOT_DELETE_PARENT_CONFIG_PATH # don't delete the parent folder yet
+)
+vcpkg_cmake_config_fixup(
+    PACKAGE_NAME "SPIRV-Tools-diff"
+    CONFIG_PATH "lib/cmake/SPIRV-Tools-diff"
     DO_NOT_DELETE_PARENT_CONFIG_PATH # don't delete the parent folder yet
 )
 vcpkg_cmake_config_fixup(
@@ -72,12 +72,6 @@ if("with-source-headers" IN_LIST FEATURES) # the include paths are fucked up
             [=[#include "core_tables_header.inc"]=]
             [=[#include "spirv-tools/core_tables_header.inc"]=]
     )
-    # the `NonSemanticShaderDebugInfo100.h` is not there anymore?
-    #vcpkg_replace_string(
-    #    "${CURRENT_PACKAGES_DIR}/include/spirv-tools/source/opt/instruction.h"
-    #        [=[#include "NonSemanticShaderDebugInfo100.h"]=]
-    #        [=[#include "spirv-tools/NonSemanticShaderDebugInfo100.h"]=]
-    #)
     vcpkg_replace_string(
         "${CURRENT_PACKAGES_DIR}/include/spirv-tools/source/opt/instruction.h"
             [=[#include "OpenCLDebugInfo100.h"]=]

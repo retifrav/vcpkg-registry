@@ -1233,7 +1233,7 @@
         },
         "spirv-tools":
         {
-            "baseline": "2026.4.29",
+            "baseline": "2026.9.10",
             "port-version": 0
         },
         "spng":

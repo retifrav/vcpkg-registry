@@ -1,6 +1,6 @@
 {
     "name": "spirv-tools",
-    "version": "2026.4.29",
+    "version": "2026.9.10",
     "description": "API and commands for processing SPIR-V modules",
     "homepage": "https://github.com/KhronosGroup/SPIRV-Tools",
     "license": "Apache-2.0",
@@ -16,7 +16,7 @@
         },
         {
             "name": "spirv-headers",
-            "version>=": "2026.4.15"
+            "version>=": "2026.8.26"
         }
     ],
     "features":
