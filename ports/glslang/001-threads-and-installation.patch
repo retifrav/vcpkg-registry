@@ -1,8 +1,43 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 150b0129..f6817158 100644
+index 3513912..e169c08 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -365,8 +365,8 @@ if (GLSLANG_ENABLE_INSTALL)
+@@ -134,8 +134,9 @@ if(ENABLE_HLSL)
+     add_compile_definitions(ENABLE_HLSL)
+ endif()
+ 
++set(CMAKE_DEBUG_POSTFIX "d" CACHE STRING "Filename postfix for libraries under DEBUG configuration")
++
+ if(WIN32)
+-    set(CMAKE_DEBUG_POSTFIX "d")
+     add_compile_definitions(GLSLANG_OSINCLUDE_WIN32)
+ elseif(UNIX OR ANDROID)
+     add_compile_definitions(GLSLANG_OSINCLUDE_UNIX)
+@@ -297,12 +298,15 @@ if(BUILD_EXTERNAL AND IS_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/External)
+     add_subdirectory(External)
+ endif()
+ 
++# SPIRV-Headers instead of the copies in SPIRV/, which the portfile deletes
++find_package(SPIRV-Headers CONFIG REQUIRED)
++
+ option(ALLOW_EXTERNAL_SPIRV_TOOLS "Allows to build against installed SPIRV-Tools-opt. This is unsupported if the commit isn't the one in known_good.json")
+ if(NOT TARGET SPIRV-Tools-opt)
+     if(ALLOW_EXTERNAL_SPIRV_TOOLS)
+         # Look for external SPIR-V Tools build, if not building in-tree
+         message(STATUS "Trying to find local SPIR-V tools")
+-        find_package(SPIRV-Tools-opt)
++        find_package(SPIRV-Tools-opt CONFIG)
+         if(NOT TARGET SPIRV-Tools-opt)
+             if(ENABLE_OPT)
+                 message(SEND_ERROR "ENABLE_OPT set but SPIR-V tools not found! Disabling SPIR-V optimization.")
+@@ -391,14 +395,14 @@ if (GLSLANG_ENABLE_INSTALL)
+         @PACKAGE_INIT@
+         include(CMakeFindDependencyMacro)
+         if(@ENABLE_OPT@)
+-            find_dependency(SPIRV-Tools-opt)
++            find_dependency(SPIRV-Tools-opt CONFIG)
+         endif()
+         @INSTALL_CONFIG_UNIX@
          include("@PACKAGE_PATH_EXPORT_TARGETS@")
      ]=])
  
@@ -13,7 +48,7 @@ index 150b0129..f6817158 100644
          set(INSTALL_CONFIG_UNIX [=[
              set(THREADS_PREFER_PTHREAD_FLAG ON)
              find_dependency(Threads)
-@@ -377,7 +377,7 @@ if (GLSLANG_ENABLE_INSTALL)
+@@ -409,7 +413,7 @@ if (GLSLANG_ENABLE_INSTALL)
          "${CMAKE_CURRENT_BINARY_DIR}/glslang-config.cmake"
          PATH_VARS
              PATH_EXPORT_TARGETS
@@ -22,7 +57,7 @@ index 150b0129..f6817158 100644
      )
  
      write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/glslang-config-version.cmake"
-@@ -388,7 +388,7 @@ if (GLSLANG_ENABLE_INSTALL)
+@@ -420,7 +424,7 @@ if (GLSLANG_ENABLE_INSTALL)
      install(
          EXPORT      glslang-targets
          NAMESPACE   "glslang::"
@@ -31,7 +66,7 @@ index 150b0129..f6817158 100644
      )
  
      install(
-@@ -396,6 +396,6 @@ if (GLSLANG_ENABLE_INSTALL)
+@@ -428,6 +432,6 @@ if (GLSLANG_ENABLE_INSTALL)
              "${CMAKE_CURRENT_BINARY_DIR}/glslang-config.cmake"
              "${CMAKE_CURRENT_BINARY_DIR}/glslang-config-version.cmake"
          DESTINATION
@@ -39,11 +74,222 @@ index 150b0129..f6817158 100644
 +            "${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}"
      )
  endif()
+diff --git a/SPIRV/CMakeLists.txt b/SPIRV/CMakeLists.txt
+index 1c50795..62f62f6 100644
+--- a/SPIRV/CMakeLists.txt
++++ b/SPIRV/CMakeLists.txt
+@@ -45,8 +45,6 @@ set(SPIRV_SOURCES
+ 
+ set(SPIRV_HEADERS
+     ${CMAKE_CURRENT_SOURCE_DIR}/bitutils.h
+-    ${CMAKE_CURRENT_SOURCE_DIR}/spirv.hpp11
+-    ${CMAKE_CURRENT_SOURCE_DIR}/GLSL.std.450.h
+     ${CMAKE_CURRENT_SOURCE_DIR}/GLSL.ext.EXT.h
+     ${CMAKE_CURRENT_SOURCE_DIR}/GLSL.ext.KHR.h
+     ${CMAKE_CURRENT_SOURCE_DIR}/GlslangToSpv.h
+@@ -62,15 +60,12 @@ set(SPIRV_HEADERS
+     ${CMAKE_CURRENT_SOURCE_DIR}/GLSL.ext.NV.h
+     ${CMAKE_CURRENT_SOURCE_DIR}/GLSL.ext.ARM.h
+     ${CMAKE_CURRENT_SOURCE_DIR}/GLSL.ext.QCOM.h
+-    ${CMAKE_CURRENT_SOURCE_DIR}/NonSemanticDebugPrintf.h
+-    ${CMAKE_CURRENT_SOURCE_DIR}/NonSemanticShaderDebugInfo.h
+     PARENT_SCOPE)
+ 
+ set(PUBLIC_HEADERS
+     GlslangToSpv.h
+     disassemble.h
+     Logger.h
+-    spirv.hpp11
+     SpvTools.h)
+ 
+ add_library(SPIRV ${LIB_TYPE} ${CMAKE_CURRENT_SOURCE_DIR}/../glslang/stub.cpp)
+diff --git a/SPIRV/GlslangToSpv.cpp b/SPIRV/GlslangToSpv.cpp
+index 23e7e4e..9005080 100644
+--- a/SPIRV/GlslangToSpv.cpp
++++ b/SPIRV/GlslangToSpv.cpp
+@@ -40,21 +40,21 @@
+ // translate them to SPIR-V.
+ //
+ 
+-#include "spirv.hpp11"
++#include <spirv/unified1/spirv.hpp11>
+ #include "GlslangToSpv.h"
+ #include "SpvBuilder.h"
+ #include "SpvTools.h"
+ #include "spvUtil.h"
+ 
+ namespace spv {
+-    #include "GLSL.std.450.h"
++    #include <spirv/unified1/GLSL.std.450.h>
+     #include "GLSL.ext.KHR.h"
+     #include "GLSL.ext.EXT.h"
+     #include "GLSL.ext.AMD.h"
+     #include "GLSL.ext.NV.h"
+     #include "GLSL.ext.ARM.h"
+     #include "GLSL.ext.QCOM.h"
+-    #include "NonSemanticDebugPrintf.h"
++    #include <spirv/unified1/NonSemanticDebugPrintf.h>
+ }
+ 
+ // Glslang includes
+diff --git a/SPIRV/SpvBuilder.cpp b/SPIRV/SpvBuilder.cpp
+index ba31dce..360e06a 100644
+--- a/SPIRV/SpvBuilder.cpp
++++ b/SPIRV/SpvBuilder.cpp
+@@ -2914,8 +2914,10 @@ Id Builder::makeDebugEntryPoint(Function* function, const char* compilerSignatur
+     const Id debugFunction = getDebugFunction(function->getId());
+     assert(debugFunction != NoResult);
+ 
++    // the Current Working Directory operand is NSDI 102, but the SPIRV-Headers of vulkan-sdk-1.4.363.0
++    // still have NonSemanticShaderDebugInfoVersion = 101, and the vendored copy that had 102 is not used
+     if (currentWorkingDirectory != nullptr)
+-        requireNonSemanticShaderDebugInfoVersion(NonSemanticShaderDebugInfoVersion);
++        requireNonSemanticShaderDebugInfoVersion(102);
+ 
+     const Id entryPointId = getUniqueId();
+     auto entryPoint = new Instruction(entryPointId, makeVoidType(), Op::OpExtInst);
+diff --git a/SPIRV/SpvBuilder.h b/SPIRV/SpvBuilder.h
+index 7061b4e..412d097 100644
+--- a/SPIRV/SpvBuilder.h
++++ b/SPIRV/SpvBuilder.h
+@@ -49,14 +49,14 @@
+ 
+ #include "Logger.h"
+ #define SPV_ENABLE_UTILITY_CODE
+-#include "spirv.hpp11"
++#include <spirv/unified1/spirv.hpp11>
+ #include "spvIR.h"
+ #include "spvUtil.h"
+ 
+ namespace spv {
+     #include "GLSL.ext.KHR.h"
+     #include "GLSL.ext.EXT.h"
+-    #include "NonSemanticShaderDebugInfo.h"
++    #include <spirv/unified1/NonSemanticShaderDebugInfo.h>
+ }
+ 
+ #include <algorithm>
+diff --git a/SPIRV/SpvPostProcess.cpp b/SPIRV/SpvPostProcess.cpp
+index 1bf79fe..c3a6692 100644
+--- a/SPIRV/SpvPostProcess.cpp
++++ b/SPIRV/SpvPostProcess.cpp
+@@ -45,11 +45,11 @@
+ 
+ #include "SPIRV/spvIR.h"
+ #include "SpvBuilder.h"
+-#include "spirv.hpp11"
++#include <spirv/unified1/spirv.hpp11>
+ #include "spvUtil.h"
+ 
+ namespace spv {
+-    #include "GLSL.std.450.h"
++    #include <spirv/unified1/GLSL.std.450.h>
+     #include "GLSL.ext.KHR.h"
+     #include "GLSL.ext.EXT.h"
+     #include "GLSL.ext.AMD.h"
+diff --git a/SPIRV/disassemble.cpp b/SPIRV/disassemble.cpp
+index f61a3ae..1c42098 100644
+--- a/SPIRV/disassemble.cpp
++++ b/SPIRV/disassemble.cpp
+@@ -53,11 +53,11 @@
+ namespace spv {
+     extern "C" {
+         // Include C-based headers that don't have a namespace
+-        #include "GLSL.std.450.h"
++        #include <spirv/unified1/GLSL.std.450.h>
+         #include "GLSL.ext.AMD.h"
+         #include "GLSL.ext.NV.h"
+         #include "GLSL.ext.ARM.h"
+-        #include "NonSemanticShaderDebugInfo.h"
++        #include <spirv/unified1/NonSemanticShaderDebugInfo.h>
+         #include "GLSL.ext.QCOM.h"
+     }
+ }
+diff --git a/SPIRV/doc.h b/SPIRV/doc.h
+index c818308..f7bf53c 100644
+--- a/SPIRV/doc.h
++++ b/SPIRV/doc.h
+@@ -38,7 +38,7 @@
+ 
+ #pragma once
+ 
+-#include "spirv.hpp11"
++#include <spirv/unified1/spirv.hpp11>
+ 
+ #include <vector>
+ 
+diff --git a/SPIRV/spvIR.h b/SPIRV/spvIR.h
+index 20dd66b..b1329e2 100644
+--- a/SPIRV/spvIR.h
++++ b/SPIRV/spvIR.h
+@@ -47,7 +47,7 @@
+ #ifndef spvIR_H
+ #define spvIR_H
+ 
+-#include "spirv.hpp11"
++#include <spirv/unified1/spirv.hpp11>
+ 
+ #include <algorithm>
+ #include <cassert>
+diff --git a/SPIRV/spvUtil.h b/SPIRV/spvUtil.h
+index d772a30..cb8b28e 100644
+--- a/SPIRV/spvUtil.h
++++ b/SPIRV/spvUtil.h
+@@ -39,7 +39,7 @@
+ #include <cstdint>
+ #include <type_traits>
+ 
+-#include "spirv.hpp11"
++#include <spirv/unified1/spirv.hpp11>
+ 
+ namespace spv {
+ __inline uint32_t operator&(uint32_t value, spv::MemoryAccessMask mask) { return value & (unsigned)mask; }
+diff --git a/StandAlone/StandAlone.cpp b/StandAlone/StandAlone.cpp
+index 6b93099..1904816 100644
+--- a/StandAlone/StandAlone.cpp
++++ b/StandAlone/StandAlone.cpp
+@@ -47,7 +47,7 @@
+ #include "./../glslang/Public/ShaderLang.h"
+ #include "../glslang/MachineIndependent/localintermediate.h"
+ #include "../SPIRV/GlslangToSpv.h"
+-#include "../SPIRV/GLSL.std.450.h"
++#include <spirv/unified1/GLSL.std.450.h>
+ #include "../SPIRV/disassemble.h"
+ 
+ #include <array>
 diff --git a/glslang/CMakeLists.txt b/glslang/CMakeLists.txt
-index eb1dc68e..9d905a08 100644
+index 1bf4c1f..45c3290 100644
 --- a/glslang/CMakeLists.txt
 +++ b/glslang/CMakeLists.txt
-@@ -197,7 +197,7 @@ if(ENABLE_SPIRV)
+@@ -185,10 +185,27 @@ glslang_pch(glslang MachineIndependent/pch.h)
+ 
+ glslang_only_export_explicit_symbols(glslang)
+ 
++# upstream adds ENABLE_HLSL and ENABLE_OPT only with add_compile_definitions(), so they reach
++# only its own sources, but the installed headers test them, so consumers need them too
++
++# only until upstream removes the deprecated HLSL front end,
++# https://github.com/KhronosGroup/glslang/issues/4210
++if(ENABLE_HLSL)
++    target_compile_definitions(glslang PUBLIC ENABLE_HLSL)
++endif()
++
++# without the optimizer upstream defines ENABLE_OPT=0, and #if ENABLE_OPT treats an undefined one the same
++if(ENABLE_OPT)
++    target_compile_definitions(glslang PUBLIC ENABLE_OPT=1)
++endif()
++
+ if(WIN32 AND BUILD_SHARED_LIBS)
+     set_target_properties(glslang PROPERTIES PREFIX "")
+ endif()
+ 
++# build-only, as no installed header includes SPIRV-Headers (plain signature, like the other links of glslang)
++target_link_libraries(glslang $<BUILD_INTERFACE:SPIRV-Headers::SPIRV-Headers>)
++
+ if(ENABLE_SPIRV)
+     if(ENABLE_OPT)
+         target_include_directories(glslang PUBLIC
+@@ -198,7 +215,7 @@ if(ENABLE_SPIRV)
  endif()
  
  # Link pthread
@@ -52,7 +298,7 @@ index eb1dc68e..9d905a08 100644
      set(THREADS_PREFER_PTHREAD_FLAG ON)
      find_package(Threads REQUIRED)
      target_link_libraries(glslang Threads::Threads)
-@@ -260,11 +260,9 @@ if(GLSLANG_ENABLE_INSTALL)
+@@ -261,11 +278,9 @@ if(GLSLANG_ENABLE_INSTALL)
          Public/ResourceLimits.h
          Public/ShaderLang.h
          Public/resource_limits_c.h

@@ -3,12 +3,20 @@ To use glslang in your project:
     find_package(glslang CONFIG REQUIRED)
     target_link_libraries(main
         PRIVATE
-            # you might not need all of these
+            # the frontend and the SPIR-V generator
+            # (<glslang/Public/ShaderLang.h>, <glslang/SPIRV/GlslangToSpv.h>)
             glslang::glslang
-            glslang::SPIRV
-            #glslang::OSDependent
-            glslang::MachineIndependent
-            #glslang::GenericCodeGen
-            #glslang::SPVRemapper
+            # only for GetDefaultResources() (<glslang/Public/ResourceLimits.h>)
             glslang::glslang-default-resource-limits
     )
+
+Since glslang 15.0.0 everything is in glslang::glslang, and glslang::SPIRV,
+glslang::MachineIndependent, glslang::GenericCodeGen and glslang::OSDependent
+are empty stub libraries kept for compatibility, so they don't need to be linked.
+
+glslang does not install its own <glslang/SPIRV/spirv.hpp11>, it is built with SPIRV-Headers
+instead, which it does not pass on, so for the spv:: enums use SPIRV-Headers directly:
+
+    find_package(SPIRV-Headers CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE SPIRV-Headers::SPIRV-Headers)
+    # #include <spirv/unified1/spirv.hpp11>
