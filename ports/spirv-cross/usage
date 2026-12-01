@@ -1,0 +1,23 @@
+To use SPIRV-Cross in your project:
+
+    # parser and reflection (<spirv_cross/spirv_cross.hpp>)
+    find_package(spirv_cross_core CONFIG REQUIRED)
+    target_link_libraries(${PROJECT_NAME} PRIVATE spirv-cross-core)
+
+    # GLSL backend (<spirv_cross/spirv_glsl.hpp>), links spirv-cross-core
+    find_package(spirv_cross_glsl CONFIG REQUIRED)
+    target_link_libraries(${PROJECT_NAME} PRIVATE spirv-cross-glsl)
+
+    # HLSL and MSL backends (<spirv_cross/spirv_hlsl.hpp>, <spirv_cross/spirv_msl.hpp>), each links spirv-cross-glsl
+    find_package(spirv_cross_hlsl CONFIG REQUIRED)
+    target_link_libraries(${PROJECT_NAME} PRIVATE spirv-cross-hlsl)
+    find_package(spirv_cross_msl CONFIG REQUIRED)
+    target_link_libraries(${PROJECT_NAME} PRIVATE spirv-cross-msl)
+
+    # helpers (<spirv_cross/spirv_cross_util.hpp>), links spirv-cross-core
+    find_package(spirv_cross_util CONFIG REQUIRED)
+    target_link_libraries(${PROJECT_NAME} PRIVATE spirv-cross-util)
+
+    # C API with the GLSL, HLSL and MSL backends (<spirv_cross/spirv_cross_c.h>)
+    find_package(spirv_cross_c CONFIG REQUIRED)
+    target_link_libraries(${PROJECT_NAME} PRIVATE spirv-cross-c)

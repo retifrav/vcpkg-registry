@@ -1,0 +1,237 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 8e5129c..a88cf91 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -36,6 +36,8 @@ enable_testing()
+ 
+ include(GNUInstallDirs)
+ 
++find_package(SPIRV-Headers CONFIG REQUIRED)
++
+ option(SPIRV_CROSS_EXCEPTIONS_TO_ASSERTIONS "Instead of throwing exceptions assert" OFF)
+ option(SPIRV_CROSS_SHARED "Build the C API as a single shared library." OFF)
+ option(SPIRV_CROSS_STATIC "Build the C and C++ API as static libraries." ON)
+@@ -106,9 +108,7 @@ if (SPIRV_CROSS_FORCE_STL_TYPES)
+ 	set(spirv-compiler-defines ${spirv-compiler-defines} SPIRV_CROSS_FORCE_STL_TYPES)
+ endif()
+ 
+-if (WIN32)
+-	set(CMAKE_DEBUG_POSTFIX "d")
+-endif()
++set(CMAKE_DEBUG_POSTFIX "d" CACHE STRING "Filename postfix for libraries under DEBUG configuration")
+ 
+ if (CMAKE_COMPILER_IS_GNUCXX OR ((${CMAKE_CXX_COMPILER_ID} MATCHES "Clang") AND NOT MSVC))
+ 	set(spirv-compiler-options ${spirv-compiler-options} -Wall -Wextra -Wshadow -Wno-deprecated-declarations)
+@@ -173,7 +173,9 @@ macro(spirv_cross_add_library name config_name library_type)
+ 	extract_headers(hdrs "${ARGN}")
+ 	target_include_directories(${name} PUBLIC
+ 			$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+-			$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/spirv_cross>)
++			$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
++	# public headers include SPIR-V headers
++	target_link_libraries(${name} PUBLIC SPIRV-Headers::SPIRV-Headers)
+ 	set_target_properties(${name} PROPERTIES
+ 			PUBLIC_HEADERS "${hdrs}")
+ 	if (SPIRV_CROSS_FORCE_PIC)
+@@ -205,17 +207,17 @@ macro(spirv_cross_add_library name config_name library_type)
+ 			ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+ 			PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/spirv_cross)
+ 		install(FILES ${hdrs} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/spirv_cross)
+-		install(EXPORT ${config_name}Config DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/${config_name}/cmake)
++		install(EXPORT ${config_name}Config FILE ${config_name}Targets.cmake DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/${config_name}/cmake)
++		list(APPEND spirv-cross-installed-libraries ${name})
++		set(spirv-cross-config-name-${name} ${config_name})
+ 		export(TARGETS ${name} FILE ${config_name}Config.cmake)
+ 	endif()
+ endmacro()
+ 
+ set(spirv-cross-core-sources
+-		${CMAKE_CURRENT_SOURCE_DIR}/GLSL.std.450.h
+ 		${CMAKE_CURRENT_SOURCE_DIR}/spirv_common.hpp
+ 		${CMAKE_CURRENT_SOURCE_DIR}/spirv_cross_containers.hpp
+ 		${CMAKE_CURRENT_SOURCE_DIR}/spirv_cross_error_handling.hpp
+-		${CMAKE_CURRENT_SOURCE_DIR}/spirv.hpp
+ 		${CMAKE_CURRENT_SOURCE_DIR}/spirv_cross.hpp
+ 		${CMAKE_CURRENT_SOURCE_DIR}/spirv_cross.cpp
+ 		${CMAKE_CURRENT_SOURCE_DIR}/spirv_parser.hpp
+@@ -226,7 +228,6 @@ set(spirv-cross-core-sources
+ 		${CMAKE_CURRENT_SOURCE_DIR}/spirv_cfg.cpp)
+ 
+ set(spirv-cross-c-sources
+-		spirv.h
+ 		${CMAKE_CURRENT_SOURCE_DIR}/spirv_cross_c.cpp
+ 		${CMAKE_CURRENT_SOURCE_DIR}/spirv_cross_c.h)
+ 
+@@ -260,13 +261,6 @@ set(spirv-cross-abi-patch 0)
+ set(SPIRV_CROSS_VERSION ${spirv-cross-abi-major}.${spirv-cross-abi-minor}.${spirv-cross-abi-patch})
+ 
+ if (SPIRV_CROSS_STATIC)
+-	if (NOT SPIRV_CROSS_SKIP_INSTALL)
+-		configure_file(
+-			${CMAKE_CURRENT_SOURCE_DIR}/pkg-config/spirv-cross-c.pc.in
+-			${CMAKE_CURRENT_BINARY_DIR}/spirv-cross-c.pc @ONLY)
+-		install(FILES ${CMAKE_CURRENT_BINARY_DIR}/spirv-cross-c.pc DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+-	endif()
+-
+ 	spirv_cross_add_library(spirv-cross-core spirv_cross_core STATIC
+ 			${spirv-cross-core-sources})
+ 
+@@ -356,13 +350,6 @@ if (SPIRV_CROSS_STATIC)
+ endif()
+ 
+ if (SPIRV_CROSS_SHARED)
+-	if (NOT SPIRV_CROSS_SKIP_INSTALL)
+-		configure_file(
+-			${CMAKE_CURRENT_SOURCE_DIR}/pkg-config/spirv-cross-c-shared.pc.in
+-			${CMAKE_CURRENT_BINARY_DIR}/spirv-cross-c-shared.pc @ONLY)
+-		install(FILES ${CMAKE_CURRENT_BINARY_DIR}/spirv-cross-c-shared.pc DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+-	endif()
+-
+ 	spirv_cross_add_library(spirv-cross-c-shared spirv_cross_c_shared SHARED
+ 			${spirv-cross-core-sources}
+ 			${spirv-cross-c-sources})
+@@ -426,6 +413,27 @@ if (SPIRV_CROSS_SHARED)
+ 			SOVERSION ${spirv-cross-abi-major})
+ endif()
+ 
++# the exported targets reference the libraries they link to, so each package config
++# has to find the packages of those libraries first
++if (NOT SPIRV_CROSS_SKIP_INSTALL)
++	foreach(lib IN LISTS spirv-cross-installed-libraries)
++		set(lib-config-name ${spirv-cross-config-name-${lib}})
++		set(lib-config-content "include(CMakeFindDependencyMacro)\nfind_dependency(SPIRV-Headers CONFIG)\n")
++		get_target_property(lib-dependencies ${lib} LINK_LIBRARIES)
++		if (lib-dependencies)
++			foreach(lib-dependency IN LISTS lib-dependencies)
++				if (lib-dependency IN_LIST spirv-cross-installed-libraries)
++					string(APPEND lib-config-content "find_dependency(${spirv-cross-config-name-${lib-dependency}} CONFIG)\n")
++				endif()
++			endforeach()
++		endif()
++		string(APPEND lib-config-content "include(\"\${CMAKE_CURRENT_LIST_DIR}/${lib-config-name}Targets.cmake\")\n")
++		file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/install-config/${lib-config-name}Config.cmake "${lib-config-content}")
++		install(FILES ${CMAKE_CURRENT_BINARY_DIR}/install-config/${lib-config-name}Config.cmake
++			DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/${lib-config-name}/cmake)
++	endforeach()
++endif()
++
+ if (SPIRV_CROSS_CLI)
+ 	if (NOT SPIRV_CROSS_ENABLE_GLSL)
+ 		message(FATAL_ERROR "Must enable GLSL if building CLI.")
+diff --git a/spirv_common.hpp b/spirv_common.hpp
+index 73c780d..4246279 100644
+--- a/spirv_common.hpp
++++ b/spirv_common.hpp
+@@ -37,7 +37,7 @@
+ #define SPIRV_CROSS_SPV_HEADER_NAMESPACE spv
+ #endif
+ 
+-#include "spirv.hpp"
++#include <spirv/unified1/spirv.hpp>
+ #include "spirv_cross_containers.hpp"
+ #include "spirv_cross_error_handling.hpp"
+ #include <functional>
+diff --git a/spirv_cross.cpp b/spirv_cross.cpp
+index aa33b8e..18dbca1 100644
+--- a/spirv_cross.cpp
++++ b/spirv_cross.cpp
+@@ -22,7 +22,7 @@
+  */
+ 
+ #include "spirv_cross.hpp"
+-#include "GLSL.std.450.h"
++#include <spirv/unified1/GLSL.std.450.h>
+ #include "spirv_cfg.hpp"
+ #include "spirv_common.hpp"
+ #include "spirv_parser.hpp"
+diff --git a/spirv_cross.hpp b/spirv_cross.hpp
+index d8b0516..7c728cc 100644
+--- a/spirv_cross.hpp
++++ b/spirv_cross.hpp
+@@ -34,7 +34,7 @@
+ #define spv SPIRV_CROSS_SPV_HEADER_NAMESPACE_OVERRIDE
+ #endif
+ 
+-#include "spirv.hpp"
++#include <spirv/unified1/spirv.hpp>
+ #include "spirv_cfg.hpp"
+ #include "spirv_cross_parsed_ir.hpp"
+ 
+diff --git a/spirv_cross_c.h b/spirv_cross_c.h
+index 30f1c45..12c3a0a 100644
+--- a/spirv_cross_c.h
++++ b/spirv_cross_c.h
+@@ -25,7 +25,7 @@
+ #define SPIRV_CROSS_C_API_H
+ 
+ #include <stddef.h>
+-#include "spirv.h"
++#include <spirv/unified1/spirv.h>
+ 
+ /*
+  * C89-compatible wrapper for SPIRV-Cross' API.
+diff --git a/spirv_glsl.cpp b/spirv_glsl.cpp
+index db47f39..8b17a66 100644
+--- a/spirv_glsl.cpp
++++ b/spirv_glsl.cpp
+@@ -22,7 +22,7 @@
+  */
+ 
+ #include "spirv_glsl.hpp"
+-#include "GLSL.std.450.h"
++#include <spirv/unified1/GLSL.std.450.h>
+ #include "spirv_common.hpp"
+ #include <algorithm>
+ #include <assert.h>
+diff --git a/spirv_glsl.hpp b/spirv_glsl.hpp
+index 0e8a366..f5a01f2 100644
+--- a/spirv_glsl.hpp
++++ b/spirv_glsl.hpp
+@@ -24,7 +24,7 @@
+ #ifndef SPIRV_CROSS_GLSL_HPP
+ #define SPIRV_CROSS_GLSL_HPP
+ 
+-#include "GLSL.std.450.h"
++#include <spirv/unified1/GLSL.std.450.h>
+ #include "spirv_cross.hpp"
+ #include <unordered_map>
+ #include <unordered_set>
+diff --git a/spirv_hlsl.cpp b/spirv_hlsl.cpp
+index 2ce4796..6702dda 100644
+--- a/spirv_hlsl.cpp
++++ b/spirv_hlsl.cpp
+@@ -23,7 +23,7 @@
+  */
+ 
+ #include "spirv_hlsl.hpp"
+-#include "GLSL.std.450.h"
++#include <spirv/unified1/GLSL.std.450.h>
+ #include <algorithm>
+ #include <assert.h>
+ 
+diff --git a/spirv_msl.cpp b/spirv_msl.cpp
+index f528ec1..534ebe8 100644
+--- a/spirv_msl.cpp
++++ b/spirv_msl.cpp
+@@ -22,7 +22,7 @@
+  */
+ 
+ #include "spirv_msl.hpp"
+-#include "GLSL.std.450.h"
++#include <spirv/unified1/GLSL.std.450.h>
+ 
+ #include <algorithm>
+ #include <assert.h>
+diff --git a/spirv_parser.cpp b/spirv_parser.cpp
+index e7450d6..cd97dc5 100644
+--- a/spirv_parser.cpp
++++ b/spirv_parser.cpp
+@@ -22,7 +22,7 @@
+  */
+ 
+ #include "spirv_parser.hpp"
+-#include "NonSemanticShaderDebugInfo100.h"
++#include <spirv/unified1/NonSemanticShaderDebugInfo100.h>
+ #include <assert.h>
+ 
+ using namespace std;

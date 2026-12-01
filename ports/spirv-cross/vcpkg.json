@@ -1,9 +1,9 @@
 {
     "name": "spirv-cross",
-    "version": "2025.2.18",
+    "version": "2026.9.16",
     "description": "Practical tool and library for performing reflection on SPIR-V and disassembling SPIR-V back to high level languages",
     "homepage": "https://github.com/KhronosGroup/SPIRV-Cross",
-    "license": "Apache-2.0",
+    "license": "Apache-2.0 OR MIT",
     "dependencies":
     [
         {
@@ -13,6 +13,10 @@
         {
             "name": "vcpkg-cmake-config",
             "host": true
+        },
+        {
+            "name": "spirv-headers",
+            "version>=": "2026.8.26"
         }
     ]
 }

@@ -1223,7 +1223,7 @@
         },
         "spirv-cross":
         {
-            "baseline": "2025.2.18",
+            "baseline": "2026.9.16",
             "port-version": 0
         },
         "spirv-headers":
