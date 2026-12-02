@@ -22,6 +22,12 @@ $contentype = "application/octet-stream"
 # large downloads
 $cacheTimeoutSec = 10
 
+# the default User-Agent of Invoke-WebRequest starts with "Mozilla/5.0", and some hosts
+# (such as motherfucking SourceForge, who still uses this shit) take that for a browser
+# and respond with an HTML page with a download countdown instead of redirecting
+# to the actual file
+$userAgent = "vcpkg-assets-caching"
+
 $filename = Split-Path -Path $Destination -Leaf
 $correctFilename = $filename -replace "\.\d+\.part$", ""
 $cacheurl = "$baseurl/$correctFilename"
@@ -146,7 +152,7 @@ if (-not (Test-Path $Destination))
                     # or you might want to read them from some common credentials file, such as that very same .netrc
                     $password = ConvertTo-SecureString "YOUR-ARTIFACTORY-API-KEY" -AsPlainText -Force
                     $downloadCredentials = New-Object System.Management.Automation.PSCredential("YOUR-ARTIFACTORY-LOGIN", $password)
-                    $response = Invoke-WebRequest -Uri $Url -OutFile $Destination -Authentication Basic -Credential $downloadCredentials
+                    $response = Invoke-WebRequest -Uri $Url -OutFile $Destination -UserAgent $userAgent -Authentication Basic -Credential $downloadCredentials
                     # could probably also do this with `-Headers` and `X-JFrog-Art-Api` instead
                 }
                 #"some.other.domain" {
@@ -162,7 +168,7 @@ if (-not (Test-Path $Destination))
         }
         else # no authentication, just a regular download
         {
-            $response = Invoke-WebRequest -Uri $Url -OutFile $Destination
+            $response = Invoke-WebRequest -Uri $Url -OutFile $Destination -UserAgent $userAgent
         }
     }
     catch
