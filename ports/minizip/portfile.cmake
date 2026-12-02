@@ -3,9 +3,9 @@ vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL git@github.com:madler/zlib.git
-    REF 21767c654d31d2dccdde4330529775c6c5fd5389
+    REF 99623ef7097352da7993ba614161fd6a311e046e
     PATCHES
-        dependencies-headers-paths.patch
+        001-dependencies-headers-paths.patch
 )
 
 file(COPY
@@ -31,6 +31,7 @@ vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}/contrib/minizip"
     OPTIONS
         ${FEATURE_OPTIONS}
+        -DMINIZIP_VERSION=${VERSION}
 )
 
 vcpkg_cmake_install()

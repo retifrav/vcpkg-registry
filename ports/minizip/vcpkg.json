@@ -1,7 +1,7 @@
 {
     "name": "minizip",
-    "version": "1.2.12",
-    "description": "A massively spiffy yet delicately unobtrusive compression library",
+    "version": "1.4.0",
+    "description": "Zip and unzip library from zlib's contrib",
     "homepage": "https://github.com/madler/zlib",
     "license": "Zlib",
     "supports": "!uwp",
@@ -19,7 +19,10 @@
             "name": "decovar-vcpkg-cmake",
             "host": true
         },
-        "zlib"
+        {
+            "name": "zlib",
+            "version>=": "1.3.2"
+        }
     ],
     "features":
     {

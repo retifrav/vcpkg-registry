@@ -1,12 +1,19 @@
-cmake_minimum_required(VERSION 3.22)
+cmake_minimum_required(VERSION 3.28)
 
-project(minizip
-    VERSION 1.2.12
+set(MINIZIP_VERSION "0.0.0" CACHE STRING "Project version")
+
+project("minizip"
+    DESCRIPTION "Zip and unzip library from zlib's contrib"
+    VERSION ${MINIZIP_VERSION}
     LANGUAGES C
 )
 
+include(GNUInstallDirs)
+
 option(ENABLE_BZIP2 "Compression using bzip2" 0)
 option(BUILD_TOOLS "Build tools" 0)
+
+set(CMAKE_DEBUG_POSTFIX "d" CACHE STRING "Filename postfix for libraries under DEBUG configuration")
 
 add_library(${PROJECT_NAME})
 
@@ -24,6 +31,7 @@ endif()
 
 set(public_headers
     crypt.h
+    ints.h
     ioapi.h
     unzip.h
     zip.h
@@ -40,20 +48,9 @@ target_sources(${PROJECT_NAME}
 
 find_package(zlib CONFIG REQUIRED)
 target_link_libraries(${PROJECT_NAME}
-    PRIVATE
-        zlib
+    PUBLIC # ioapi.h, unzip.h and zip.h include zlib.h
+        zlib::zlib
 )
-target_compile_definitions(${PROJECT_NAME}
-    PRIVATE
-        "-D_ZLIB_H"
-)
-
-# if(ANDROID)
-#     target_compile_definitions(${PROJECT_NAME}
-#         PRIVATE
-#             "IOAPI_NO_64"
-#     )
-# endif()
 
 if(ENABLE_BZIP2)
     message(STATUS "Building with bzip2 support")
@@ -89,14 +86,10 @@ if(BUILD_TOOLS)
     target_link_libraries(minizip_tool
         PRIVATE
             ${PROJECT_NAME}
-            zlib
-            $<$<BOOL:${ENABLE_BZIP2}>:bzip2>
     )
     target_link_libraries(miniunz_tool
         PRIVATE
             ${PROJECT_NAME}
-            zlib
-            $<$<BOOL:${ENABLE_BZIP2}>:bzip2>
     )
 
     set_target_properties(minizip_tool
@@ -124,4 +117,6 @@ target_include_directories(${PROJECT_NAME}
 
 set_target_properties(${PROJECT_NAME} PROPERTIES PUBLIC_HEADER "${public_headers}")
 
+# minizip is a part of zlib, so it is exported as zlib::minizip, next to zlib::zlib
+set(PROJECT_NAMESPACE_FOR_PACKAGE "zlib")
 include("${CMAKE_CURRENT_SOURCE_DIR}/Installing.cmake")
