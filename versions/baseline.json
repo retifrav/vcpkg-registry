@@ -926,6 +926,11 @@
             "baseline": "3.1.1",
             "port-version": 0
         },
+        "earcut":
+        {
+            "baseline": "3.2.4",
+            "port-version": 0
+        },
         "egl-registry":
         {
             "baseline": "2024.1.25",
