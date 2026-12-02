@@ -1261,6 +1261,11 @@
             "baseline": "2026.11.19",
             "port-version": 0
         },
+        "stb-image-resize":
+        {
+            "baseline": "2026.11.17",
+            "port-version": 0
+        },
         "teaserpp":
         {
             "baseline": "2024.5.18",
