@@ -5,8 +5,9 @@ set(patches
     002-adjust-python-dep.patch
     003-adjust-args.patch
     004-remove-pkgconfig-specialization.patch
-    005-meson-56879d5.patch # should be no loger needed with version 1.9.1
+    005-rc-args.patch
     006-cmake-find-package-config.patch
+    007-zlib-cmake-package-name.patch
 )
 
 set(scripts
@@ -43,6 +44,11 @@ configure_file(
     @ONLY
 )
 
-vcpkg_install_copyright(FILE_LIST "${VCPKG_ROOT_DIR}/LICENSE.txt")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${VCPKG_ROOT_DIR}/LICENSE.txt"
+        "${CMAKE_CURRENT_LIST_DIR}/COPYING" # Meson's license, from the source tree of this port's version
+    COMMENT "MIT for vcpkg helper scripts, Apache-2.0 for Meson source fragments in patches and the acquired Meson tool."
+)
 
 include("${CURRENT_PACKAGES_DIR}/share/${PORT}/vcpkg-port-config.cmake")

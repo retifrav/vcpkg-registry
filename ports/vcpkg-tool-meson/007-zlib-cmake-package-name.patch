@@ -1,0 +1,12 @@
+diff --git a/mesonbuild/dependencies/dev.py b/mesonbuild/dependencies/dev.py
+index e0c27fe5a71..ef50346ae0c 100644
+--- a/mesonbuild/dependencies/dev.py
++++ b/mesonbuild/dependencies/dev.py
+@@ -855,6 +855,6 @@ packages['gmock'] = gmock_factory = DependencyFactory(
+ packages['zlib'] = zlib_factory = DependencyFactory(
+     'zlib',
+     [DependencyMethods.PKGCONFIG, DependencyMethods.CMAKE, DependencyMethods.SYSTEM],
+-    cmake=DependencyCandidate.from_dependency('ZLIB', CMakeDependency),
++    cmake=DependencyCandidate.from_dependency('zlib', CMakeDependency),
+     system=ZlibSystemDependency,
+ )
