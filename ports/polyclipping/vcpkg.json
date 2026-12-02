@@ -1,0 +1,22 @@
+{
+    "name": "polyclipping",
+    "version": "6.4.2",
+    "description": "Polygon and line clipping and offsetting library (Clipper)",
+    "homepage": "https://sourceforge.net/projects/polyclipping/",
+    "license": "BSL-1.0",
+    "dependencies":
+    [
+        {
+            "name": "vcpkg-cmake",
+            "host": true
+        },
+        {
+            "name": "vcpkg-cmake-config",
+            "host": true
+        },
+        {
+            "name": "decovar-vcpkg-cmake",
+            "host": true
+        }
+    ]
+}

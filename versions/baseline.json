@@ -1171,6 +1171,11 @@
             "baseline": "2026.10.20",
             "port-version": 0
         },
+        "polyclipping":
+        {
+            "baseline": "6.4.2",
+            "port-version": 0
+        },
         "proj":
         {
             "baseline": "9.7.0",
