@@ -1284,7 +1284,7 @@
         "tinygltf":
         {
             "baseline": "2.8.21",
-            "port-version": 0
+            "port-version": 1
         },
         "tinyply":
         {

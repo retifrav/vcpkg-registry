@@ -1,6 +1,7 @@
 {
     "name": "tinygltf",
     "version": "2.8.21",
+    "port-version": 1,
     "description": "Tiny glTF 2.0 library",
     "homepage": "https://github.com/syoyo/tinygltf",
     "license": "MIT",
@@ -20,6 +21,9 @@
         },
         "cpp-base64",
         "json-nlohmann",
-        "stb"
+        {
+            "name": "stb",
+            "version>=": "2026.11.19"
+        }
     ]
 }

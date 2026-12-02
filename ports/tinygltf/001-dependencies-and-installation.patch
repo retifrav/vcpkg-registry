@@ -30,7 +30,7 @@ index 3f3dcc3..18ba7c4 100644
 +    PRIVATE
 +        cpp-base64
 +        nlohmann_json::nlohmann_json
-+        stb
++        stb::stb
 +)
  
 -  INSTALL ( FILES
