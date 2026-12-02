@@ -1,0 +1,22 @@
+{
+    "name": "pugixml",
+    "version": "1.16.0",
+    "description": "Light-weight, simple and fast XML parser with XPath support",
+    "homepage": "https://pugixml.org/",
+    "license": "MIT",
+    "dependencies":
+    [
+        {
+            "name": "vcpkg-cmake",
+            "host": true
+        },
+        {
+            "name": "vcpkg-cmake-config",
+            "host": true
+        },
+        {
+            "name": "decovar-vcpkg-cmake",
+            "host": true
+        }
+    ]
+}

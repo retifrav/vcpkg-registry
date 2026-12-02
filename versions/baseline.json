@@ -1171,6 +1171,11 @@
             "baseline": "9.7.0",
             "port-version": 1
         },
+        "pugixml":
+        {
+            "baseline": "1.16.0",
+            "port-version": 0
+        },
         "pybind11":
         {
             "baseline": "2.11.1",
