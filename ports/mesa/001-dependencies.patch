@@ -1,8 +1,8 @@
 diff --git a/meson.build b/meson.build
-index 392f147f365..b6f5a7a7884 100644
+index 59d30c80221..56841fe75e9 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -675,6 +675,7 @@ if with_gallium_d3d12 or with_microsoft_clc or with_microsoft_vk or (with_any_vk
+@@ -711,6 +711,7 @@ if with_gallium_d3d12 or with_microsoft_clc or with_microsoft_vk or (with_any_vk
        version : '>= 1.619.1',
        fallback : ['DirectX-Headers', 'dep_dxheaders'],
        required : with_gallium_d3d12 or with_microsoft_vk
@@ -10,7 +10,7 @@ index 392f147f365..b6f5a7a7884 100644
      )
    endif
  endif
-@@ -1692,9 +1693,13 @@ else
+@@ -1857,9 +1858,13 @@ else
  endif
  
  # IMPORTANT: We can't upgrade Zlib beyond 1.2.5 because it would break Viewperf.
@@ -27,7 +27,7 @@ index 392f147f365..b6f5a7a7884 100644
  if dep_zlib.found()
    pre_args += '-DHAVE_ZLIB'
  endif
-@@ -1709,7 +1714,11 @@ else
+@@ -1874,11 +1879,22 @@ else
    endif
  endif
  
@@ -40,6 +40,43 @@ index 392f147f365..b6f5a7a7884 100644
  if dep_zstd.found()
    pre_args += '-DHAVE_ZSTD'
  endif
+ 
++# the vcpkg port removes the vendored copy from src/util; xxHash is only
++# used with XXH_INLINE_ALL, so only its headers are needed
++dep_xxhash = dependency(
++    'xxHash',
++    method: 'cmake'
++).partial_dependency(compile_args : true, includes : true)
++
+ with_compression = dep_zlib.found() or dep_zstd.found()
+ if with_compression
+   pre_args += '-DHAVE_COMPRESSION'
+diff --git a/src/amd/common/ac_rdf.c b/src/amd/common/ac_rdf.c
+index d7428a5687d..8db9017a251 100644
+--- a/src/amd/common/ac_rdf.c
++++ b/src/amd/common/ac_rdf.c
+@@ -24,7 +24,7 @@
+ #include "util/u_dynarray.h"
+ 
+ #ifdef HAVE_ZSTD
+-#include <zstd.h>
++#include <zstd/zstd.h>
+ #endif
+ 
+ #define AC_RDF_VERSION 3
+diff --git a/src/asahi/compiler/agx_opt_cse.c b/src/asahi/compiler/agx_opt_cse.c
+index f83c6d65deb..39d1ed967f9 100644
+--- a/src/asahi/compiler/agx_opt_cse.c
++++ b/src/asahi/compiler/agx_opt_cse.c
+@@ -9,7 +9,7 @@
+ #include "agx_builder.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ /*
+  * This pass handles CSE'ing repeated expressions created in the process of
 diff --git a/src/broadcom/cle/v3d_decoder.c b/src/broadcom/cle/v3d_decoder.c
 index 3b57036ac4f..20a5c75d228 100644
 --- a/src/broadcom/cle/v3d_decoder.c
@@ -54,7 +91,7 @@ index 3b57036ac4f..20a5c75d228 100644
  #include <util/log.h>
  #include <util/macros.h>
 diff --git a/src/compiler/clc/nir_load_libclc.c b/src/compiler/clc/nir_load_libclc.c
-index b139b31a38a..25934eecbe4 100644
+index 889bde610a3..14501e5f0ac 100644
 --- a/src/compiler/clc/nir_load_libclc.c
 +++ b/src/compiler/clc/nir_load_libclc.c
 @@ -37,7 +37,7 @@
@@ -66,6 +103,84 @@ index b139b31a38a..25934eecbe4 100644
  #endif
  
  #ifdef HAVE_STATIC_LIBCLC_SPIRV
+diff --git a/src/compiler/nir/nir_instr_set.c b/src/compiler/nir/nir_instr_set.c
+index 298df67bd04..fc1f34a6c42 100644
+--- a/src/compiler/nir/nir_instr_set.c
++++ b/src/compiler/nir/nir_instr_set.c
+@@ -27,7 +27,7 @@
+ #include "nir_vla.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ static bool
+ intrin_cb_true(const nir_intrinsic_instr *intr, const void *data)
+diff --git a/src/compiler/nir/nir_lower_locals_to_regs.c b/src/compiler/nir/nir_lower_locals_to_regs.c
+index 6996eefb34b..51e7ba768b2 100644
+--- a/src/compiler/nir/nir_lower_locals_to_regs.c
++++ b/src/compiler/nir/nir_lower_locals_to_regs.c
+@@ -27,7 +27,7 @@
+ #include "nir_intrinsics_indices.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ struct locals_to_regs_state {
+    nir_builder builder;
+diff --git a/src/compiler/nir/nir_opt_load_store_vectorize.c b/src/compiler/nir/nir_opt_load_store_vectorize.c
+index 1db304bdee6..adc45b500e0 100644
+--- a/src/compiler/nir/nir_opt_load_store_vectorize.c
++++ b/src/compiler/nir/nir_opt_load_store_vectorize.c
+@@ -53,7 +53,7 @@
+ #include <stdlib.h>
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ struct intrinsic_info {
+    nir_variable_mode mode; /* 0 if the mode is obtained from the deref. */
+diff --git a/src/compiler/nir/nir_opt_uadd_carry.c b/src/compiler/nir/nir_opt_uadd_carry.c
+index 92d9dbbe8b6..bb05ac3907d 100644
+--- a/src/compiler/nir/nir_opt_uadd_carry.c
++++ b/src/compiler/nir/nir_opt_uadd_carry.c
+@@ -42,7 +42,7 @@
+ #include "util/set.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ #define HASH(hash, data) XXH32(&(data), sizeof(data), hash)
+ 
+diff --git a/src/compiler/nir/nir_opt_varyings.c b/src/compiler/nir/nir_opt_varyings.c
+index 73ddaf8ebfd..1a7e262ce8d 100644
+--- a/src/compiler/nir/nir_opt_varyings.c
++++ b/src/compiler/nir/nir_opt_varyings.c
+@@ -526,7 +526,7 @@
+ #include "nir_xfb_info.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ /* nir_opt_varyings works at scalar 16-bit granularity across all varyings.
+  *
+diff --git a/src/compiler/nir/nir_opt_vectorize.c b/src/compiler/nir/nir_opt_vectorize.c
+index 0339c3678c8..b65a4cbb1d6 100644
+--- a/src/compiler/nir/nir_opt_vectorize.c
++++ b/src/compiler/nir/nir_opt_vectorize.c
+@@ -39,7 +39,7 @@
+ #include "nir_vla.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ #define HASH(hash, data) XXH32(&data, sizeof(data), hash)
+ 
 diff --git a/src/freedreno/common/freedreno_rd_output.h b/src/freedreno/common/freedreno_rd_output.h
 index 05c86c578db..7d94fa20dcc 100644
 --- a/src/freedreno/common/freedreno_rd_output.h
@@ -79,6 +194,214 @@ index 05c86c578db..7d94fa20dcc 100644
  
  #include "redump.h"
  #include "util/u_dynarray.h"
+diff --git a/src/freedreno/ir3/ir3_cse.c b/src/freedreno/ir3/ir3_cse.c
+index ac5199c547f..6ffede38077 100644
+--- a/src/freedreno/ir3/ir3_cse.c
++++ b/src/freedreno/ir3/ir3_cse.c
+@@ -6,7 +6,7 @@
+ #include "ir3.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ /* This pass handles CSE'ing repeated expressions created in the process of
+  * translating from NIR. Currently this is just collect's. Also, currently
+diff --git a/src/freedreno/vulkan/tu_autotune.cc b/src/freedreno/vulkan/tu_autotune.cc
+index fd0b21f8b8a..8fd1f478e84 100644
+--- a/src/freedreno/vulkan/tu_autotune.cc
++++ b/src/freedreno/vulkan/tu_autotune.cc
+@@ -15,7 +15,7 @@
+ #include "util/rand_xor.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ #include "tu_cmd_buffer.h"
+ #include "tu_cs.h"
+diff --git a/src/freedreno/vulkan/tu_pass.cc b/src/freedreno/vulkan/tu_pass.cc
+index 318b171cacd..c7b92eb7614 100644
+--- a/src/freedreno/vulkan/tu_pass.cc
++++ b/src/freedreno/vulkan/tu_pass.cc
+@@ -17,7 +17,7 @@
+ #include "tu_image.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ static void
+ tu_render_pass_add_subpass_dep(struct tu_render_pass *pass,
+diff --git a/src/gallium/drivers/freedreno/a6xx/fd6_texture.cc b/src/gallium/drivers/freedreno/a6xx/fd6_texture.cc
+index 3b589568e26..30126100dfa 100644
+--- a/src/gallium/drivers/freedreno/a6xx/fd6_texture.cc
++++ b/src/gallium/drivers/freedreno/a6xx/fd6_texture.cc
+@@ -21,7 +21,7 @@
+ #include "fd6_texture.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ static void fd6_texture_state_destroy(struct fd6_texture_state *state);
+ 
+diff --git a/src/gallium/drivers/freedreno/freedreno_batch_cache.c b/src/gallium/drivers/freedreno/freedreno_batch_cache.c
+index dc308d27238..651021142b1 100644
+--- a/src/gallium/drivers/freedreno/freedreno_batch_cache.c
++++ b/src/gallium/drivers/freedreno/freedreno_batch_cache.c
+@@ -11,7 +11,7 @@
+ #include "util/set.h"
+ #include "util/u_string.h"
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ #include "freedreno_batch.h"
+ #include "freedreno_batch_cache.h"
+diff --git a/src/gallium/drivers/freedreno/ir3/ir3_cache.c b/src/gallium/drivers/freedreno/ir3/ir3_cache.c
+index 3ad3d9c565e..072e40cb946 100644
+--- a/src/gallium/drivers/freedreno/ir3/ir3_cache.c
++++ b/src/gallium/drivers/freedreno/ir3/ir3_cache.c
+@@ -9,7 +9,7 @@
+ #include "util/hash_table.h"
+ #include "util/ralloc.h"
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ #include "ir3_cache.h"
+ #include "ir3_gallium.h"
+diff --git a/src/gallium/drivers/r600/sfn/sfn_nir_vectorize_vs_inputs.c b/src/gallium/drivers/r600/sfn/sfn_nir_vectorize_vs_inputs.c
+index 7d4bfdb1222..9591ea3531e 100644
+--- a/src/gallium/drivers/r600/sfn/sfn_nir_vectorize_vs_inputs.c
++++ b/src/gallium/drivers/r600/sfn/sfn_nir_vectorize_vs_inputs.c
+@@ -9,7 +9,7 @@
+ #include "util/u_dynarray.h"
+ #include "util/u_math.h"
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ /** @file nir_opt_vectorize_io.c
+  *
+diff --git a/src/gallium/drivers/radeonsi/si_state_draw.cpp b/src/gallium/drivers/radeonsi/si_state_draw.cpp
+index 942623c614f..ff0e152aa97 100644
+--- a/src/gallium/drivers/radeonsi/si_state_draw.cpp
++++ b/src/gallium/drivers/radeonsi/si_state_draw.cpp
+@@ -9,7 +9,7 @@
+ 
+ #include "util/hash_table.h"
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ #include "util/u_cpu_detect.h"
+ #include "util/u_draw.h"
+ #include "util/u_index_modify.h"
+diff --git a/src/gallium/drivers/zink/nir_to_spirv/spirv_builder.c b/src/gallium/drivers/zink/nir_to_spirv/spirv_builder.c
+index a82a8251182..0df7d6b1ee3 100644
+--- a/src/gallium/drivers/zink/nir_to_spirv/spirv_builder.c
++++ b/src/gallium/drivers/zink/nir_to_spirv/spirv_builder.c
+@@ -31,7 +31,7 @@
+ #include "util/half_float.h"
+ #include "util/hash_table.h"
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ #include <stdbool.h>
+ #include <inttypes.h>
+diff --git a/src/gallium/drivers/zink/zink_context.c b/src/gallium/drivers/zink/zink_context.c
+index 400590c0b6d..f34e6f9953e 100644
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -63,7 +63,7 @@
+ #include "util/u_upload_mgr.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ static void
+ update_tc_info(struct zink_context *ctx)
+diff --git a/src/gallium/drivers/zink/zink_descriptors.c b/src/gallium/drivers/zink/zink_descriptors.c
+index 1b0f20f1d2f..19d894bd72b 100644
+--- a/src/gallium/drivers/zink/zink_descriptors.c
++++ b/src/gallium/drivers/zink/zink_descriptors.c
+@@ -34,7 +34,7 @@
+ #include "zink_screen.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ static VkDescriptorSetLayout
+ descriptor_layout_create(struct zink_screen *screen, enum zink_descriptor_type t, VkDescriptorSetLayoutBinding *bindings, unsigned num_bindings)
+diff --git a/src/gallium/drivers/zink/zink_program.c b/src/gallium/drivers/zink/zink_program.c
+index 5f8d93e906d..563f4bf26a4 100644
+--- a/src/gallium/drivers/zink/zink_program.c
++++ b/src/gallium/drivers/zink/zink_program.c
+@@ -44,7 +44,7 @@
+ 
+ /* for pipeline cache */
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ static void
+ gfx_program_precompile_job(void *data, void *gdata, int thread_index);
+diff --git a/src/gallium/drivers/zink/zink_program_state.hpp b/src/gallium/drivers/zink/zink_program_state.hpp
+index f53e88ed2d4..ff37ab7583d 100644
+--- a/src/gallium/drivers/zink/zink_program_state.hpp
++++ b/src/gallium/drivers/zink/zink_program_state.hpp
+@@ -36,7 +36,7 @@
+ #include "zink_screen.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ /* runtime-optimized pipeline state hashing */
+ template <zink_dynamic_state DYNAMIC_STATE>
+diff --git a/src/imagination/vulkan/pvr_arch_job_transfer.c b/src/imagination/vulkan/pvr_arch_job_transfer.c
+index df05efe7e2e..f99a7266b52 100644
+--- a/src/imagination/vulkan/pvr_arch_job_transfer.c
++++ b/src/imagination/vulkan/pvr_arch_job_transfer.c
+@@ -48,7 +48,7 @@
+ #include "util/macros.h"
+ #include "util/u_math.h"
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ #include "vk_format.h"
+ #include "vk_log.h"
+ #include "vk_sync.h"
+diff --git a/src/intel/compiler/brw/brw_nir_opt_systolic_vectorize.c b/src/intel/compiler/brw/brw_nir_opt_systolic_vectorize.c
+index 5caa60fa854..f4446ba5172 100644
+--- a/src/intel/compiler/brw/brw_nir_opt_systolic_vectorize.c
++++ b/src/intel/compiler/brw/brw_nir_opt_systolic_vectorize.c
+@@ -4,7 +4,7 @@
+  */
+ #include "brw_nir.h"
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ #include "util/simple_mtx.h"
+ 
+ /**
+diff --git a/src/intel/compiler/brw/brw_opt_cse.cpp b/src/intel/compiler/brw/brw_opt_cse.cpp
+index 04c94f2fb71..505f194a44e 100644
+--- a/src/intel/compiler/brw/brw_opt_cse.cpp
++++ b/src/intel/compiler/brw/brw_opt_cse.cpp
+@@ -4,7 +4,7 @@
+  */
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ #include "brw_shader.h"
+ #include "brw_builder.h"
 diff --git a/src/intel/decoder/intel_decoder.c b/src/intel/decoder/intel_decoder.c
 index 328aa4aac27..ca44c93d9d1 100644
 --- a/src/intel/decoder/intel_decoder.c
@@ -93,7 +416,7 @@ index 328aa4aac27..ca44c93d9d1 100644
  #include <util/list.h>
  #include <util/macros.h>
 diff --git a/src/intel/tools/aubinator_error_decode.c b/src/intel/tools/aubinator_error_decode.c
-index 570f4d90fc2..1717e9f8a17 100644
+index 6f868fc751e..89cd81ac993 100644
 --- a/src/intel/tools/aubinator_error_decode.c
 +++ b/src/intel/tools/aubinator_error_decode.c
 @@ -36,7 +36,7 @@
@@ -144,6 +467,58 @@ index f1ac2c703ee..44d8e058332 100644
  #include <stdlib.h>
  #include <string.h>
  
+diff --git a/src/intel/tools/intel_monitor_eustall.c b/src/intel/tools/intel_monitor_eustall.c
+index 3ffeb4f469e..e3d8afb6ce0 100644
+--- a/src/intel/tools/intel_monitor_eustall.c
++++ b/src/intel/tools/intel_monitor_eustall.c
+@@ -8,7 +8,7 @@
+ #include <poll.h>
+ 
+ #include "util/u_qsort.h"
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ static bool
+ oa_stream_ready(int fd)
+diff --git a/src/mesa/main/tests/disable_windows_include.c b/src/mesa/main/tests/disable_windows_include.c
+index b6fb957a71c..676e3885666 100644
+--- a/src/mesa/main/tests/disable_windows_include.c
++++ b/src/mesa/main/tests/disable_windows_include.c
+@@ -289,7 +289,7 @@
+ #include <util/vl_vlc.h>
+ #include <util/vma.h>
+ #include <util/xmlconfig.h>
+-#include <util/xxhash.h>
++#include <xxHash/xxhash.h>
+ 
+ #if defined(_WIN32) && defined(_WINDOWS_)
+ #error "Should not include <windows.h> here"
+diff --git a/src/panfrost/compiler/bifrost/bi_opt_cse.c b/src/panfrost/compiler/bifrost/bi_opt_cse.c
+index 86de9962143..81fc7e6ce9b 100644
+--- a/src/panfrost/compiler/bifrost/bi_opt_cse.c
++++ b/src/panfrost/compiler/bifrost/bi_opt_cse.c
+@@ -8,7 +8,7 @@
+ #include "compiler.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ /* This pass handles CSE'ing repeated expressions created in the process of
+  * translating from NIR. Also, currently this is intra-block only, to make it
+diff --git a/src/panfrost/compiler/bifrost/bi_opt_dual_tex.c b/src/panfrost/compiler/bifrost/bi_opt_dual_tex.c
+index 7abd6aa8d4a..26c0a15b844 100644
+--- a/src/panfrost/compiler/bifrost/bi_opt_dual_tex.c
++++ b/src/panfrost/compiler/bifrost/bi_opt_dual_tex.c
+@@ -7,7 +7,7 @@
+ #include "compiler.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ /* Fuse pairs of TEXS_2D instructions into a single dual texture TEXC, if both
+  * sample at the same coordinate with the default LOD mode for the shader stage
 diff --git a/src/util/compress.c b/src/util/compress.c
 index 1f4b429a770..293d413bebf 100644
 --- a/src/util/compress.c
@@ -175,3 +550,75 @@ index ec5ad2cc94c..4b7988a3c3b 100644
  #endif
  #include "crc32.h"
  
+diff --git a/src/util/hash_table.c b/src/util/hash_table.c
+index 0ace806a96d..c39ebc4289f 100644
+--- a/src/util/hash_table.c
++++ b/src/util/hash_table.c
+@@ -52,7 +52,7 @@
+ #include "util/u_memory.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ static inline void *
+ uint_key(unsigned id)
+diff --git a/src/util/meson.build b/src/util/meson.build
+index 72d866026a7..27dcb00c3e4 100644
+--- a/src/util/meson.build
++++ b/src/util/meson.build
+@@ -177,7 +177,6 @@ files_mesa_util = files(
+   'vl_zscan_data.c',
+   'vma.c',
+   'vma.h',
+-  'xxhash.h',
+   'mesa_cache_db.c',
+   'mesa_cache_db.h',
+   'mesa_cache_db_multipart.c',
+@@ -314,6 +313,7 @@ deps_for_libmesa_util = [
+   idep_blake3,
+   idep_mesautilc11,
+   idep_mesautilformat,
++  dep_xxhash,
+ ]
+ 
+ if dep_libdrm.found()
+diff --git a/src/util/perf/u_trace.c b/src/util/perf/u_trace.c
+index 2dbd01031e5..cc8fe50235b 100644
+--- a/src/util/perf/u_trace.c
++++ b/src/util/perf/u_trace.c
+@@ -39,7 +39,7 @@
+ #endif
+ 
+ #if U_TRACE_HAS_COMPRESS
+-#include <zlib.h>
++#include <zlib/zlib.h>
+ #endif
+ 
+ #define __NEEDS_TRACE_PRIV
+diff --git a/src/util/tests/perf/u_trace_test.cpp b/src/util/tests/perf/u_trace_test.cpp
+index 9d15283e4d2..5c5a7ec7991 100644
+--- a/src/util/tests/perf/u_trace_test.cpp
++++ b/src/util/tests/perf/u_trace_test.cpp
+@@ -17,7 +17,7 @@
+ #include "util/os_misc.h"
+ 
+ #if U_TRACE_HAS_COMPRESS
+-#include <zlib.h>
++#include <zlib/zlib.h>
+ #endif
+ 
+ #define NUM_DEBUG_TEST_THREAD 8
+diff --git a/src/util/u_printf.c b/src/util/u_printf.c
+index fb5fd7dc524..da9802bfb80 100644
+--- a/src/util/u_printf.c
++++ b/src/util/u_printf.c
+@@ -39,7 +39,7 @@
+ #include "util/half_float.h"
+ 
+ #define XXH_INLINE_ALL
+-#include "util/xxhash.h"
++#include <xxHash/xxhash.h>
+ 
+ /* Some versions of MinGW are missing _vscprintf's declaration, although they
+  * still provide the symbol in the import library. */

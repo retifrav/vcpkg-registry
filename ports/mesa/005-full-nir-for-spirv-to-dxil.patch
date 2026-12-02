@@ -1,0 +1,13 @@
+diff --git a/src/compiler/nir/meson.build b/src/compiler/nir/meson.build
+index 436e3714b4a..b4e1a594450 100644
+--- a/src/compiler/nir/meson.build
++++ b/src/compiler/nir/meson.build
+@@ -78,7 +78,7 @@ nir_intrinsics_c = custom_target(
+   depend_files : files('nir_intrinsics.py'),
+ )
+ 
+-with_nir_headers_only = not with_gfx_compute or (
++with_nir_headers_only = (not with_gfx_compute and not with_spirv_to_dxil) or (
+   gallium_drivers == ['d3d12'] and
+   get_option('gallium-d3d12-graphics').disabled() and
+   not [

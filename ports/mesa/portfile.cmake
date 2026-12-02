@@ -9,13 +9,17 @@ endif()
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL https://gitlab.freedesktop.org/mesa/mesa.git
-    REF 97341aa7d7c340c9a4dbec192795dadd733b5846
+    REF fec8830e9c94b1d67f3d8469467d5529fb2978cd
     PATCHES
         001-dependencies.patch
         002-single-library-type-spirv-to-dxil.patch
         003-disable-we4189.patch # fails `src/compiler/nir/nir_lower_non_uniform_access.c:75`, should be fixed properly instead if disabling
         004-explicit-pointer-to-bool-conversions.patch # MSVC 14.52 reports a pointer passed to a `bool` parameter as C4047 and C4024, and Mesa makes C4024 an error with `/we4024`
+        005-full-nir-for-spirv-to-dxil.patch # https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/42577, without it a build with only `spirv-to-dxil` gets a stub NIR library, drop once that is merged
 )
+
+# do not vendor 3rd-party dependencies
+file(REMOVE "${SOURCE_PATH}/src/util/xxhash.h")
 
 x_vcpkg_get_python_packages(
     PYTHON_VERSION "3"
@@ -227,4 +231,12 @@ file(
     DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}"
 )
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/docs/license.rst")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/docs/license.rst"
+        "${SOURCE_PATH}/licenses/Apache-2.0"
+        "${SOURCE_PATH}/licenses/BSL-1.0"
+        "${SOURCE_PATH}/licenses/MIT"
+        "${SOURCE_PATH}/licenses/SGI-B-2.0"
+        "${SOURCE_PATH}/src/util/softfloat.h"
+)

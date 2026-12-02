@@ -1,8 +1,8 @@
 diff --git a/meson.build b/meson.build
-index 392f147f365..167340aa262 100644
+index 56841fe75e9..cda781a3e6d 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -1257,7 +1257,7 @@ if cc.get_argument_syntax() == 'msvc'
+@@ -1381,7 +1381,7 @@ if cc.get_argument_syntax() == 'msvc'
      '/wd5105',  # macro expansion producing 'defined' has undefined behavior (winbase.h, need Windows SDK upgrade)
      '/we4020',  # Error when passing the wrong number of parameters
      '/we4024',  # Error when passing different type of parameter
