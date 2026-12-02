@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index a61cd4d9f..2a0313226 100644
+index df64adeb..fae8a0e0 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -38,7 +38,7 @@ SET(CMAKE_POLICY_DEFAULT_CMP0012 NEW)
+@@ -44,7 +44,7 @@ SET(CMAKE_POLICY_DEFAULT_CMP0012 NEW)
  SET(CMAKE_POLICY_DEFAULT_CMP0074 NEW)
  SET(CMAKE_POLICY_DEFAULT_CMP0092 NEW)
  
@@ -11,7 +11,7 @@ index a61cd4d9f..2a0313226 100644
  
  #================================================================================#
  #                    Model formats not enabled by default
-@@ -82,7 +82,7 @@ if (NOT ASSIMP_BUILD_VRML_IMPORTER)
+@@ -88,7 +88,7 @@ if (NOT ASSIMP_BUILD_VRML_IMPORTER)
  endif () # if (not ASSIMP_BUILD_VRML_IMPORTER)
  #================================================================================#
  
@@ -20,18 +20,18 @@ index a61cd4d9f..2a0313226 100644
  
  IF(ASSIMP_BUILD_USE_CCACHE)
    find_program(CCACHE_PATH ccache)
-@@ -104,7 +104,9 @@ IF(ASSIMP_HUNTER_ENABLED)
+@@ -110,7 +110,9 @@ IF(ASSIMP_HUNTER_ENABLED)
    ADD_DEFINITIONS(-DASSIMP_USE_HUNTER)
  ENDIF()
  
--PROJECT(Assimp VERSION 6.0.5
+-PROJECT(Assimp VERSION 6.0.6
 +set(ASSIMP_VERSION "0.0.0" CACHE STRING "Project version")
 +
 +project(Assimp VERSION ${ASSIMP_VERSION}
    LANGUAGES C CXX
    DESCRIPTION "Open Asset Import Library (Assimp) is a library to import various well-known 3D model formats in a uniform manner."
  )
-@@ -113,7 +115,7 @@ PROJECT(Assimp VERSION 6.0.5
+@@ -119,7 +121,7 @@ PROJECT(Assimp VERSION 6.0.6
  
  OPTION( BUILD_SHARED_LIBS
    "Build package with shared libraries."
@@ -40,7 +40,7 @@ index a61cd4d9f..2a0313226 100644
  )
  OPTION( ASSIMP_BUILD_FRAMEWORK
    "Build package as Mac OS X Framework bundle."
-@@ -184,12 +186,12 @@ OPTION ( ASSIMP_IGNORE_GIT_HASH
+@@ -194,12 +196,12 @@ OPTION ( ASSIMP_IGNORE_GIT_HASH
  IF (WIN32)
    OPTION( ASSIMP_BUILD_ZLIB
      "Build your zlib"
@@ -55,7 +55,7 @@ index a61cd4d9f..2a0313226 100644
    )
  ENDIF()
  
-@@ -248,7 +250,6 @@ ENDIF()
+@@ -258,7 +260,6 @@ ENDIF()
  SET (ASSIMP_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
  SET (ASSIMP_VERSION_MINOR ${PROJECT_VERSION_MINOR})
  SET (ASSIMP_VERSION_PATCH ${PROJECT_VERSION_PATCH})
@@ -63,7 +63,7 @@ index a61cd4d9f..2a0313226 100644
  SET (ASSIMP_SOVERSION 6)
  
  SET( ASSIMP_PACKAGE_VERSION "0" CACHE STRING "the package-specific version used for uploading the sources" )
-@@ -293,8 +294,8 @@ INCLUDE_DIRECTORIES( BEFORE
+@@ -303,8 +304,8 @@ INCLUDE_DIRECTORIES( BEFORE
  )
  
  LIST(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake-modules" )
@@ -74,7 +74,7 @@ index a61cd4d9f..2a0313226 100644
  SET(CPACK_COMPONENTS_ALL assimp-bin ${LIBASSIMP_COMPONENT} ${LIBASSIMP-DEV_COMPONENT} assimp-dev)
  SET(ASSIMP_LIBRARY_SUFFIX "" CACHE STRING "Suffix to append to library names")
  
-@@ -354,18 +355,6 @@ ELSEIF(MSVC)
+@@ -364,18 +365,6 @@ ELSEIF(MSVC)
    ENDIF()
    # supress warning for double to float conversion if Double precision is activated
    ADD_COMPILE_OPTIONS(/wd4244)
@@ -93,16 +93,19 @@ index a61cd4d9f..2a0313226 100644
  ELSEIF (CMAKE_CXX_COMPILER_ID MATCHES "Clang" )
    IF(NOT ASSIMP_HUNTER_ENABLED)
      SET(CMAKE_POSITION_INDEPENDENT_CODE ON)
-@@ -501,7 +490,7 @@ IF(ASSIMP_HUNTER_ENABLED)
+@@ -511,9 +500,9 @@ IF(ASSIMP_HUNTER_ENABLED)
    SET(VERSION_CONFIG "${GENERATED_DIR}/${PROJECT_NAME}ConfigVersion.cmake")
    SET(PROJECT_CONFIG "${GENERATED_DIR}/${PROJECT_NAME}Config.cmake")
  ELSE()
 -  SET(CONFIG_INSTALL_DIR "${ASSIMP_LIB_INSTALL_DIR}/cmake/assimp-${ASSIMP_VERSION_MAJOR}.${ASSIMP_VERSION_MINOR}")
-+  set(CONFIG_INSTALL_DIR "share/${PROJECT_NAME}")
-   SET(CMAKE_CONFIG_TEMPLATE_FILE "cmake-modules/assimp-plain-config.cmake.in")
+-  SET(CMAKE_CONFIG_TEMPLATE_FILE "cmake-modules/assimp-plain-config.cmake.in")
    string(TOLOWER ${PROJECT_NAME} PROJECT_NAME_LOWERCASE)
++  set(CONFIG_INSTALL_DIR "share/${PROJECT_NAME_LOWERCASE}")
++  SET(CMAKE_CONFIG_TEMPLATE_FILE "cmake-modules/assimp-plain-config.cmake.in")
    SET(NAMESPACE "${PROJECT_NAME_LOWERCASE}::")
-@@ -543,58 +532,10 @@ IF( ASSIMP_BUILD_DOCS )
+   SET(TARGETS_EXPORT_NAME "${PROJECT_NAME_LOWERCASE}Targets")
+   SET(VERSION_CONFIG "${GENERATED_DIR}/${PROJECT_NAME_LOWERCASE}ConfigVersion.cmake")
+@@ -553,70 +542,11 @@ IF( ASSIMP_BUILD_DOCS )
    ADD_SUBDIRECTORY(doc)
  ENDIF()
  
@@ -161,11 +164,23 @@ index a61cd4d9f..2a0313226 100644
 +find_package(zlib CONFIG REQUIRED)
 +add_definitions(-DASSIMP_BUILD_NO_OWN_ZLIB)
 +set(ZLIB_FOUND YES)
-+set(ASSIMP_BUILD_MINIZIP YES)
  
- IF( NOT IOS )
-   IF( NOT ASSIMP_BUILD_MINIZIP )
-@@ -695,104 +636,10 @@ ELSE ()
+-IF( NOT IOS )
+-  IF( NOT ASSIMP_BUILD_MINIZIP )
+-    use_pkgconfig(UNZIP minizip)
+-  ENDIF()
+-ELSE ()
+-  IF( NOT BUILD_SHARED_LIBS )
+-    IF( NOT ASSIMP_BUILD_MINIZIP )
+-      USE_PKGCONFIG(UNZIP minizip)
+-    ENDIF()
+-  ENDIF ()
+-ENDIF ()
++find_package(minizip CONFIG REQUIRED)
+ 
+ IF ( ASSIMP_NO_EXPORT )
+   ADD_DEFINITIONS( -DASSIMP_BUILD_NO_EXPORT)
+@@ -705,104 +635,10 @@ ELSE ()
    ADD_DEFINITIONS( -DASSIMP_BUILD_NO_C4D_IMPORTER )
  ENDIF ()
  
@@ -274,7 +289,7 @@ index a61cd4d9f..2a0313226 100644
  
  # Main assimp code
  ADD_SUBDIRECTORY( code/ )
-@@ -826,12 +673,6 @@ IF ( ASSIMP_BUILD_TESTS )
+@@ -846,12 +682,6 @@ IF ( ASSIMP_BUILD_TESTS )
    ADD_SUBDIRECTORY( test/ )
  ENDIF ()
  
@@ -287,13 +302,15 @@ index a61cd4d9f..2a0313226 100644
  CONFIGURE_FILE(
    ${CMAKE_CURRENT_LIST_DIR}/include/assimp/revision.h.in
    ${CMAKE_CURRENT_BINARY_DIR}/include/assimp/revision.h
-@@ -892,54 +733,3 @@ IF ( ASSIMP_INSTALL )
-     INCLUDE(DebSourcePPA)
+@@ -913,55 +743,3 @@ IF ( ASSIMP_INSTALL )
    ENDIF()
  ENDIF()
--
+ 
 -if(WIN32)
--  if (CMAKE_SIZEOF_VOID_P EQUAL 8)
+-  if (CMAKE_CXX_COMPILER_ARCHITECTURE_ID MATCHES "^[Aa][Rr][Mm]64")
+-    SET(BIN_DIR "${PROJECT_SOURCE_DIR}/binarm64/")
+-    SET(LIB_DIR "${PROJECT_SOURCE_DIR}/libarm64/")
+-  elseif (CMAKE_SIZEOF_VOID_P EQUAL 8)
 -    SET(BIN_DIR "${PROJECT_SOURCE_DIR}/bin64/")
 -    SET(LIB_DIR "${PROJECT_SOURCE_DIR}/lib64/")
 -  else()
@@ -338,15 +355,14 @@ index a61cd4d9f..2a0313226 100644
 -      ADD_CUSTOM_COMMAND(TARGET UpdateAssimpLibsDebugSymbolsAndDLLs POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_BINARY_DIR}/code/assimp-${ASSIMP_MSVC_VERSION}-mtd.ilk		${LIB_DIR}assimp-${ASSIMP_MSVC_VERSION}-mtd.ilk VERBATIM)
 -      ADD_CUSTOM_COMMAND(TARGET UpdateAssimpLibsDebugSymbolsAndDLLs POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_BINARY_DIR}/code/assimp-${ASSIMP_MSVC_VERSION}-mtd.lib		${LIB_DIR}assimp-${ASSIMP_MSVC_VERSION}-mtd.lib VERBATIM)
 -      ADD_CUSTOM_COMMAND(TARGET UpdateAssimpLibsDebugSymbolsAndDLLs POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_BINARY_DIR}/code/assimp-${ASSIMP_MSVC_VERSION}-mtd.pdb		${LIB_DIR}assimp-${ASSIMP_MSVC_VERSION}-mtd.pdb VERBATIM)
--      ADD_CUSTOM_COMMAND(TARGET UpdateAssimpLibsDebugSymbolsAndDLLs POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_BINARY_DIR}/code/assimp-${ASSIMP_MSVC_VERSION}-mtd.pdb		${LIB_DIR}assimp-${ASSIMP_MSVC_VERSION}-mtd.pdb VERBATIM)
 -    ENDIF()
 -  ENDIF()
 -ENDIF ()
 diff --git a/cmake-modules/assimp-plain-config.cmake.in b/cmake-modules/assimp-plain-config.cmake.in
-index 6551dcb68..79b32d510 100644
+index 6551dcb6..37638e14 100644
 --- a/cmake-modules/assimp-plain-config.cmake.in
 +++ b/cmake-modules/assimp-plain-config.cmake.in
-@@ -1,9 +1,14 @@
+@@ -1,9 +1,20 @@
  @PACKAGE_INIT@
  
 +include(CMakeFindDependencyMacro)
@@ -354,8 +370,14 @@ index 6551dcb68..79b32d510 100644
 +if(@ASSIMP_BUILD_DRACO@)
 +    find_dependency(draco CONFIG REQUIRED)
 +endif()
++find_dependency(earcut CONFIG REQUIRED)
++find_dependency(minizip CONFIG REQUIRED)
++find_dependency(poly2tri CONFIG REQUIRED)
++find_dependency(polyclipping CONFIG REQUIRED)
++find_dependency(pugixml CONFIG REQUIRED)
 +find_dependency(RapidJSON CONFIG REQUIRED)
 +find_dependency(stb CONFIG REQUIRED)
++find_dependency(utf8cpp CONFIG REQUIRED)
 +find_dependency(zlib CONFIG REQUIRED)
 +
  include("${CMAKE_CURRENT_LIST_DIR}/@TARGETS_EXPORT_NAME@.cmake")
@@ -365,9 +387,9 @@ index 6551dcb68..79b32d510 100644
 -set(ASSIMP_BUILD_SHARED_LIBS @BUILD_SHARED_LIBS@)
 -get_property(ASSIMP_INCLUDE_DIRS TARGET assimp::assimp PROPERTY INTERFACE_INCLUDE_DIRECTORIES)
 -set(ASSIMP_LIBRARY_DIRS "")
-+check_required_components(@PROJECT_NAME@)
++check_required_components(@PROJECT_NAME_LOWERCASE@)
 diff --git a/code/AssetLib/Assbin/AssbinFileWriter.cpp b/code/AssetLib/Assbin/AssbinFileWriter.cpp
-index fd6b17002..32091cc2d 100644
+index fd6b1700..32091cc2 100644
 --- a/code/AssetLib/Assbin/AssbinFileWriter.cpp
 +++ b/code/AssetLib/Assbin/AssbinFileWriter.cpp
 @@ -50,7 +50,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
@@ -380,12 +402,12 @@ index fd6b17002..32091cc2d 100644
  #include <ctime>
  
 diff --git a/code/AssetLib/Assbin/AssbinLoader.cpp b/code/AssetLib/Assbin/AssbinLoader.cpp
-index 0b335b513..448374d96 100644
+index 7c0421d2..57812765 100644
 --- a/code/AssetLib/Assbin/AssbinLoader.cpp
 +++ b/code/AssetLib/Assbin/AssbinLoader.cpp
-@@ -57,11 +57,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- #include <assimp/scene.h>
+@@ -61,11 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  #include <memory>
+ #include <vector>
  
 -#ifdef ASSIMP_BUILD_NO_OWN_ZLIB
 -#include <zlib.h>
@@ -397,7 +419,7 @@ index 0b335b513..448374d96 100644
  using namespace Assimp;
  
 diff --git a/code/AssetLib/Assxml/AssxmlFileWriter.cpp b/code/AssetLib/Assxml/AssxmlFileWriter.cpp
-index 8a35f0aac..3d6cde5d2 100644
+index 8a35f0aa..3d6cde5d 100644
 --- a/code/AssetLib/Assxml/AssxmlFileWriter.cpp
 +++ b/code/AssetLib/Assxml/AssxmlFileWriter.cpp
 @@ -53,11 +53,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
@@ -413,8 +435,80 @@ index 8a35f0aac..3d6cde5d2 100644
  
  #include <stdio.h>
  #include <time.h>
+diff --git a/code/AssetLib/Blender/BlenderTessellator.h b/code/AssetLib/Blender/BlenderTessellator.h
+index 5dd2f8ac..079b210b 100644
+--- a/code/AssetLib/Blender/BlenderTessellator.h
++++ b/code/AssetLib/Blender/BlenderTessellator.h
+@@ -143,7 +143,7 @@ namespace Assimp
+ 
+ #if ASSIMP_BLEND_WITH_POLY_2_TRI
+ 
+-#include "contrib/poly2tri/poly2tri/poly2tri.h"
++#include <poly2tri/poly2tri.h>
+ 
+ namespace Assimp
+ {
+diff --git a/code/AssetLib/IFC/IFCGeometry.cpp b/code/AssetLib/IFC/IFCGeometry.cpp
+index 796416de..0ab5558c 100644
+--- a/code/AssetLib/IFC/IFCGeometry.cpp
++++ b/code/AssetLib/IFC/IFCGeometry.cpp
+@@ -45,8 +45,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #include "IFCUtil.h"
+ #include "Common/PolyTools.h"
+ #include "PostProcessing/ProcessHelper.h"
+-#include "contrib/poly2tri/poly2tri/poly2tri.h"
+-#include "contrib/clipper/clipper.hpp"
++#include <poly2tri/poly2tri.h>
++#include <polyclipping/clipper.hpp>
+ 
+ #include <iterator>
+ #include <memory>
+diff --git a/code/AssetLib/IFC/IFCLoader.cpp b/code/AssetLib/IFC/IFCLoader.cpp
+index c3854c5c..6f44caf2 100644
+--- a/code/AssetLib/IFC/IFCLoader.cpp
++++ b/code/AssetLib/IFC/IFCLoader.cpp
+@@ -50,11 +50,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #include <tuple>
+ 
+ #ifndef ASSIMP_BUILD_NO_COMPRESSED_IFC
+-#ifdef ASSIMP_USE_HUNTER
+ #include <minizip/unzip.h>
+-#else
+-#include <unzip.h>
+-#endif
+ #endif
+ 
+ #include "../STEPParser/STEPFileReader.h"
+diff --git a/code/AssetLib/IFC/IFCOpenings.cpp b/code/AssetLib/IFC/IFCOpenings.cpp
+index 893ba993..73bea500 100644
+--- a/code/AssetLib/IFC/IFCOpenings.cpp
++++ b/code/AssetLib/IFC/IFCOpenings.cpp
+@@ -47,8 +47,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #include "IFCUtil.h"
+ #include "Common/PolyTools.h"
+ #include "PostProcessing/ProcessHelper.h"
+-#include "contrib/poly2tri/poly2tri/poly2tri.h"
+-#include "contrib/clipper/clipper.hpp"
++#include <poly2tri/poly2tri.h>
++#include <polyclipping/clipper.hpp>
+ 
+ #include <deque>
+ #include <forward_list>
+diff --git a/code/AssetLib/MMD/MMDPmxParser.cpp b/code/AssetLib/MMD/MMDPmxParser.cpp
+index e590bd0a..38a7f144 100644
+--- a/code/AssetLib/MMD/MMDPmxParser.cpp
++++ b/code/AssetLib/MMD/MMDPmxParser.cpp
+@@ -43,7 +43,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #include <climits>
+ #include "MMDPmxParser.h"
+ #include <assimp/StringUtils.h>
+-#include "utf8.h"
++#include <utf8cpp/utf8.h>
+ #include <assimp/Exceptional.h>
+ 
+ namespace pmx
 diff --git a/code/AssetLib/Q3BSP/Q3BSPFileImporter.cpp b/code/AssetLib/Q3BSP/Q3BSPFileImporter.cpp
-index f5bdb3684..5891c1a0a 100644
+index 65fe481f..b48f7460 100644
 --- a/code/AssetLib/Q3BSP/Q3BSPFileImporter.cpp
 +++ b/code/AssetLib/Q3BSP/Q3BSPFileImporter.cpp
 @@ -47,7 +47,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
@@ -426,8 +520,34 @@ index f5bdb3684..5891c1a0a 100644
  
  #include <assimp/DefaultIOSystem.h>
  #include <assimp/StringComparison.h>
+diff --git a/code/AssetLib/SIB/SIBImporter.cpp b/code/AssetLib/SIB/SIBImporter.cpp
+index 8e590c7f..5563f469 100644
+--- a/code/AssetLib/SIB/SIBImporter.cpp
++++ b/code/AssetLib/SIB/SIBImporter.cpp
+@@ -56,7 +56,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #include <assimp/ByteSwapper.h>
+ #include <assimp/StreamReader.h>
+ #include <assimp/TinyFormatter.h>
+-#include "utf8.h"
++#include <utf8cpp/utf8.h>
+ #include <assimp/importerdesc.h>
+ #include <assimp/scene.h>
+ #include <assimp/DefaultLogger.hpp>
+diff --git a/code/AssetLib/STEPParser/STEPFileEncoding.cpp b/code/AssetLib/STEPParser/STEPFileEncoding.cpp
+index 500fe73a..d39802b4 100644
+--- a/code/AssetLib/STEPParser/STEPFileEncoding.cpp
++++ b/code/AssetLib/STEPParser/STEPFileEncoding.cpp
+@@ -44,7 +44,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+  */
+ #include "STEPFileEncoding.h"
+ #include <assimp/fast_atof.h>
+-#include "utf8.h"
++#include <utf8cpp/utf8.h>
+ 
+ #include <memory>
+ 
 diff --git a/code/CMakeLists.txt b/code/CMakeLists.txt
-index b7b08de3b..504f21796 100644
+index 985d872b..ed3a4a2f 100644
 --- a/code/CMakeLists.txt
 +++ b/code/CMakeLists.txt
 @@ -42,7 +42,7 @@
@@ -439,7 +559,90 @@ index b7b08de3b..504f21796 100644
  SET( HEADER_PATH ../include/assimp )
  
  if(NOT ANDROID AND ASSIMP_ANDROID_JNIIOSYSTEM)
-@@ -1282,29 +1282,12 @@ ELSE ()
+@@ -1113,74 +1113,21 @@ ELSE() # IF (ASSIMP_BUILD_USD_IMPORTER)
+ ENDIF() # IF (ASSIMP_BUILD_USD_IMPORTER)
+ 
+ # pugixml
+-IF(ASSIMP_HUNTER_ENABLED)
+-  hunter_add_package(pugixml)
+-  find_package(pugixml CONFIG REQUIRED)
+-ELSEIF(NOT TARGET pugixml::pugixml)
+-  SET( Pugixml_SRCS
+-    ../contrib/pugixml/src/pugiconfig.hpp
+-    ../contrib/pugixml/src/pugixml.cpp
+-    ../contrib/pugixml/src/pugixml.hpp
+-  )
+-  INCLUDE_DIRECTORIES("../contrib/pugixml/src")
+-  SOURCE_GROUP( Contrib\\Pugixml FILES ${Pugixml_SRCS})
+-ENDIF()
++find_package(pugixml CONFIG REQUIRED)
+ 
+ # utf8
+-IF(ASSIMP_HUNTER_ENABLED)
+-  hunter_add_package(utf8)
+-  find_package(utf8cpp CONFIG REQUIRED)
+-ELSE()
+-  INCLUDE_DIRECTORIES("../contrib/utf8cpp/source")
+-ENDIF()
++find_package(utf8cpp CONFIG REQUIRED)
+ 
+ # polyclipping
+-#IF(ASSIMP_HUNTER_ENABLED)
+-#  hunter_add_package(polyclipping)
+-#  find_package(polyclipping CONFIG REQUIRED)
+-#ELSE()
+-  SET( Clipper_SRCS
+-    ../contrib/clipper/clipper.hpp
+-    ../contrib/clipper/clipper.cpp
+-  )
+-  SOURCE_GROUP( Contrib\\Clipper FILES ${Clipper_SRCS})
+-#ENDIF()
++find_package(polyclipping CONFIG REQUIRED)
+ 
+ # poly2tri
+-#IF(ASSIMP_HUNTER_ENABLED)
+-#  hunter_add_package(poly2tri)
+-#  find_package(poly2tri CONFIG REQUIRED)
+-#ELSE()
+-  SET( Poly2Tri_SRCS
+-    ../contrib/poly2tri/poly2tri/common/shapes.cc
+-    ../contrib/poly2tri/poly2tri/common/shapes.h
+-    ../contrib/poly2tri/poly2tri/common/utils.h
+-    ../contrib/poly2tri/poly2tri/sweep/advancing_front.h
+-    ../contrib/poly2tri/poly2tri/sweep/advancing_front.cc
+-    ../contrib/poly2tri/poly2tri/sweep/cdt.cc
+-    ../contrib/poly2tri/poly2tri/sweep/cdt.h
+-    ../contrib/poly2tri/poly2tri/sweep/sweep.cc
+-    ../contrib/poly2tri/poly2tri/sweep/sweep.h
+-    ../contrib/poly2tri/poly2tri/sweep/sweep_context.cc
+-    ../contrib/poly2tri/poly2tri/sweep/sweep_context.h
+-  )
+-  SOURCE_GROUP( Contrib\\Poly2Tri FILES ${Poly2Tri_SRCS})
+-#ENDIF()
++find_package(poly2tri CONFIG REQUIRED)
+ 
+-# minizip/unzip
+-IF(ASSIMP_HUNTER_ENABLED)
+-  hunter_add_package(minizip)
+-  find_package(minizip CONFIG REQUIRED)
+-ELSE()
+-  SET( unzip_SRCS
+-    ../contrib/unzip/crypt.h
+-    ../contrib/unzip/ioapi.c
+-    ../contrib/unzip/ioapi.h
+-    ../contrib/unzip/unzip.c
+-    ../contrib/unzip/unzip.h
+-  )
+-  SOURCE_GROUP(Contrib\\unzip FILES ${unzip_SRCS})
+-ENDIF()
++# earcut
++find_package(earcut CONFIG REQUIRED)
++
++# minizip/unzip (found in the top-level CMakeLists.txt)
+ 
+ # zip (https://github.com/kuba--/zip)
+ separate_arguments(ASSIMP_EXPORTERS_LIST UNIX_COMMAND ${ASSIMP_EXPORTERS_ENABLED})
+@@ -1282,29 +1229,12 @@ ELSE ()
    #!TODO: off course is better to remove statistics timers from o3dgc codec. Or propose to choose what to use.
  ENDIF ()
  
@@ -470,15 +673,41 @@ index b7b08de3b..504f21796 100644
  ENDIF()
  
  # VC2010 fixes
-@@ -1365,7 +1348,6 @@ SET( assimp_src
+@@ -1315,15 +1245,6 @@ if(MSVC10)
+   endif()
+ endif()
+ 
+-IF(NOT ASSIMP_HUNTER_ENABLED)
+-  if (UNZIP_FOUND)
+-    SET (unzip_compile_SRCS "")
+-  else ()
+-    SET (unzip_compile_SRCS ${unzip_SRCS})
+-    INCLUDE_DIRECTORIES( "../contrib/unzip/" )
+-  endif ()
+-ENDIF()
+-
+ MESSAGE(STATUS "Enabled importer formats:${ASSIMP_IMPORTERS_ENABLED}")
+ MESSAGE(STATUS "Disabled importer formats:${ASSIMP_IMPORTERS_DISABLED}")
+ 
+@@ -1355,17 +1276,12 @@ SET( assimp_src
+   ${FBX_COMMON_SRCS}
+   
+   # Third-party libraries
+-  ${unzip_compile_SRCS}
+-  ${Poly2Tri_SRCS}
+-  ${Clipper_SRCS}
+   ${openddl_parser_SRCS}
+   ${open3dgc_SRCS}
+   ${ziplib_SRCS}
+   ${Meshlab_SRCS}
    ${Tinyusdz_SRCS}
    ${Tinyusdz_DEP_SOURCES}
-   ${Pugixml_SRCS}
+-  ${Pugixml_SRCS}
 -  ${stb_SRCS}
    # Necessary to show the headers in the project when using the VC++ generator:
  
    ${PUBLIC_HEADERS}
-@@ -1386,11 +1368,10 @@ IF (ASSIMP_BUILD_NONFREE_C4D_IMPORTER)
+@@ -1386,22 +1302,27 @@ IF (ASSIMP_BUILD_NONFREE_C4D_IMPORTER)
  ENDIF ()
  
  IF (ASSIMP_BUILD_DRACO)
@@ -491,7 +720,12 @@ index b7b08de3b..504f21796 100644
  ADD_LIBRARY(assimp::assimp ALIAS assimp)
  
  # Add or remove dllexport tags depending on the library type.
-@@ -1402,6 +1383,12 @@ ENDIF ()
+ IF (BUILD_SHARED_LIBS)
+   TARGET_COMPILE_DEFINITIONS(assimp PRIVATE ASSIMP_BUILD_DLL_EXPORT)
+ ELSE ()
+-  TARGET_COMPILE_DEFINITIONS(assimp PRIVATE OPENDDL_STATIC_LIBARY P2T_STATIC_EXPORTS)
++  TARGET_COMPILE_DEFINITIONS(assimp PRIVATE OPENDDL_STATIC_LIBARY)
+ ENDIF ()
  
  TARGET_USE_COMMON_OUTPUT_DIRECTORY(assimp)
  
@@ -504,9 +738,9 @@ index b7b08de3b..504f21796 100644
  add_compile_options(
    "$<$<CONFIG:DEBUG>:-O0;-g3;-ggdb>"
  )
-@@ -1472,11 +1459,14 @@ ENDIF()
- # adds C_FLAGS required to compile zip.c on old GCC 4.x compiler
- TARGET_COMPILE_FEATURES(assimp PRIVATE c_std_99)
+@@ -1475,11 +1396,14 @@ TARGET_COMPILE_FEATURES(assimp PRIVATE c_std_99)
+ # Public headers use inline constexpr that requires at least C++17
+ TARGET_COMPILE_FEATURES(assimp PUBLIC cxx_std_17)
  
 -TARGET_INCLUDE_DIRECTORIES ( assimp PUBLIC
 -  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include>
@@ -524,7 +758,7 @@ index b7b08de3b..504f21796 100644
  
  IF(ASSIMP_HUNTER_ENABLED)
    TARGET_LINK_LIBRARIES(assimp
-@@ -1497,9 +1487,14 @@ IF(ASSIMP_HUNTER_ENABLED)
+@@ -1500,12 +1424,20 @@ IF(ASSIMP_HUNTER_ENABLED)
      target_link_libraries(assimp PRIVATE ${draco_LIBRARIES})
    endif()
  ELSE()
@@ -532,17 +766,62 @@ index b7b08de3b..504f21796 100644
 +  TARGET_LINK_LIBRARIES(assimp
 +    zlib::zlib
 +    ${OPENDDL_PARSER_LIBRARIES}
++    mapbox::earcut
++    zlib::minizip
++    poly2tri::poly2tri
++    polyclipping::polyclipping
++    pugixml::pugixml
 +    RapidJSON
 +    stb::stb
++    utf8cpp::utf8cpp
 +  )
    if (ASSIMP_BUILD_DRACO)
 -    target_link_libraries(assimp ${draco_LIBRARIES})
+-  endif()
+-  if(TARGET pugixml::pugixml)
+-    target_link_libraries(assimp pugixml::pugixml)
 +    target_link_libraries(assimp draco::draco)
    endif()
-   if(TARGET pugixml::pugixml)
-     target_link_libraries(assimp pugixml::pugixml)
+ ENDIF()
+ 
+@@ -1593,22 +1525,6 @@ if (APPLE)
+   ENDIF()
+ ENDIF()
+ 
+-# Build against external unzip, or add ../contrib/unzip so
+-# assimp can #include "unzip.h"
+-IF(NOT ASSIMP_HUNTER_ENABLED)
+-  if (UNZIP_FOUND)
+-    INCLUDE_DIRECTORIES(${UNZIP_INCLUDE_DIRS})
+-    # TODO if cmake required version has been updated to >3.12.0, collapse this to the second case only
+-    if(${CMAKE_VERSION} VERSION_LESS "3.12.0")
+-      TARGET_LINK_LIBRARIES(assimp ${UNZIP_LIBRARIES})
+-    else()
+-      TARGET_LINK_LIBRARIES(assimp ${UNZIP_LINK_LIBRARIES})
+-    endif()
+-  else ()
+-    INCLUDE_DIRECTORIES("../")
+-  endif ()
+-ENDIF()
+-
+ # Add RT-extension library for glTF importer with Open3DGC-compression.
+ IF (RT_FOUND AND ASSIMP_IMPORTER_GLTF_USE_OPEN3DGC)
+   TARGET_LINK_LIBRARIES(assimp rt)
+diff --git a/code/Common/BaseImporter.cpp b/code/Common/BaseImporter.cpp
+index 3d12da47..013ba053 100644
+--- a/code/Common/BaseImporter.cpp
++++ b/code/Common/BaseImporter.cpp
+@@ -349,7 +349,7 @@ std::string BaseImporter::GetExtension(const std::string &pFile) {
+     return false;
+ }
+ 
+-#include "utf8.h"
++#include <utf8cpp/utf8.h>
+ 
+ // ------------------------------------------------------------------------------------------------
+ // Convert to UTF8 data
 diff --git a/code/Common/Compression.h b/code/Common/Compression.h
-index bd73aee54..7bb0c671a 100644
+index bd73aee5..7bb0c671 100644
 --- a/code/Common/Compression.h
 +++ b/code/Common/Compression.h
 @@ -41,7 +41,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
@@ -554,50 +833,51 @@ index bd73aee54..7bb0c671a 100644
  
  #include <vector>
  #include <cstddef> // size_t
-diff --git a/contrib/unzip/ioapi.h b/contrib/unzip/ioapi.h
-index a2d2e6e60..0da5111df 100644
---- a/contrib/unzip/ioapi.h
-+++ b/contrib/unzip/ioapi.h
-@@ -43,9 +43,9 @@
+diff --git a/code/Common/ZipArchiveIOSystem.cpp b/code/Common/ZipArchiveIOSystem.cpp
+index 11cd362a..1031c2f8 100644
+--- a/code/Common/ZipArchiveIOSystem.cpp
++++ b/code/Common/ZipArchiveIOSystem.cpp
+@@ -51,11 +51,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #include <map>
+ #include <memory>
  
- #include <stdio.h>
- #include <stdlib.h>
--#include "zlib.h"
-+#include <zlib/zlib.h>
+-#ifdef ASSIMP_USE_HUNTER
+-#    include <minizip/unzip.h>
+-#else
+-#    include <unzip.h>
+-#endif
++#include <minizip/unzip.h>
  
--#if defined(USE_FILE32API)
-+#if defined(USE_FILE32API) || defined(ANDROID) //&& (ANDROID_API < 24)) // https://github.com/assimp/assimp/issues/5408#issuecomment-1907690426
- #define fopen64 fopen
- #define ftello64 ftell
- #define fseeko64 fseek
-diff --git a/contrib/unzip/unzip.c b/contrib/unzip/unzip.c
-index ea05b7d62..f281adf64 100644
---- a/contrib/unzip/unzip.c
-+++ b/contrib/unzip/unzip.c
-@@ -72,7 +72,7 @@
-         #define NOUNCRYPT
- #endif
+ namespace Assimp {
  
--#include "zlib.h"
-+#include <zlib/zlib.h>
- #include "unzip.h"
+diff --git a/code/PostProcessing/TriangulateProcess.cpp b/code/PostProcessing/TriangulateProcess.cpp
+index 6c9bc033..279ea869 100644
+--- a/code/PostProcessing/TriangulateProcess.cpp
++++ b/code/PostProcessing/TriangulateProcess.cpp
+@@ -62,7 +62,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #include "PostProcessing/TriangulateProcess.h"
+ #include "PostProcessing/ProcessHelper.h"
+ #include "Common/PolyTools.h"
+-#include "contrib/earcut-hpp/earcut.hpp"
++#include <mapbox/earcut.hpp>
  
- #ifdef STDC
-diff --git a/contrib/unzip/unzip.h b/contrib/unzip/unzip.h
-index 5cfc9c627..b8df57b22 100644
---- a/contrib/unzip/unzip.h
-+++ b/contrib/unzip/unzip.h
-@@ -48,7 +48,7 @@ extern "C" {
- #endif
+ #include <memory>
+ #include <cstdint>
+diff --git a/include/assimp/XmlParser.h b/include/assimp/XmlParser.h
+index f0def56b..f059c46a 100644
+--- a/include/assimp/XmlParser.h
++++ b/include/assimp/XmlParser.h
+@@ -49,7 +49,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #include "BaseImporter.h"
+ #include "IOStream.hpp"
  
- #ifndef _ZLIB_H
--#include "zlib.h"
-+#include <zlib/zlib.h>
- #endif
- 
- #ifndef  _ZLIBIOAPI_H
+-#include <pugixml.hpp>
++#include <pugixml/pugixml.hpp>
+ #include <istream>
+ #include <utility>
+ #include <vector>
 diff --git a/include/assimp/ZipArchiveIOSystem.h b/include/assimp/ZipArchiveIOSystem.h
-index 078cdef9e..c0119f8a0 100644
+index 926fb89e..c4a93104 100644
 --- a/include/assimp/ZipArchiveIOSystem.h
 +++ b/include/assimp/ZipArchiveIOSystem.h
 @@ -53,7 +53,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
@@ -610,10 +890,10 @@ index 078cdef9e..c0119f8a0 100644
  namespace Assimp {
  
 diff --git a/tools/assimp_cmd/CMakeLists.txt b/tools/assimp_cmd/CMakeLists.txt
-index 6d57b65be..0cfb73ae2 100644
+index 739bcb2e..bd202e0e 100644
 --- a/tools/assimp_cmd/CMakeLists.txt
 +++ b/tools/assimp_cmd/CMakeLists.txt
-@@ -72,7 +72,7 @@ TARGET_USE_COMMON_OUTPUT_DIRECTORY(assimp_cmd)
+@@ -70,7 +70,7 @@ TARGET_USE_COMMON_OUTPUT_DIRECTORY(assimp_cmd)
  
  SET_PROPERTY(TARGET assimp_cmd PROPERTY DEBUG_POSTFIX ${CMAKE_DEBUG_POSTFIX})
  

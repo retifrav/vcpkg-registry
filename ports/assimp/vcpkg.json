@@ -1,7 +1,6 @@
 {
     "name": "assimp",
-    "version": "6.0.5",
-    "port-version": 2,
+    "version": "6.0.6",
     "description": "Asset Importer",
     "homepage": "https://assimp.org/",
     "license": "BSD-3-Clause",
@@ -15,11 +14,20 @@
             "name": "vcpkg-cmake-config",
             "host": true
         },
+        "earcut",
+        {
+            "name": "minizip",
+            "version>=": "1.4.0"
+        },
+        "poly2tri",
+        "polyclipping",
+        "pugixml",
         "rapidjson",
         {
             "name": "stb",
             "version>=": "2026.11.19"
         },
+        "utf8cpp",
         {
             "name": "zlib",
             "version>=": "1.3.2"
@@ -37,7 +45,7 @@
         },
         "all-importers":
         {
-            "description": "Enable importer"
+            "description": "Enable all importers (the importer-* features make no difference then)"
         },
         "importer-3ds":
         {
@@ -78,6 +86,10 @@
         "importer-stl":
         {
             "description": "Enable STL importer"
+        },
+        "all-exporters":
+        {
+            "description": "Enable all exporters (the exporter-* features make no difference then)"
         },
         "no-export":
         {
@@ -151,7 +163,7 @@
         {
             "description": "Enable STEP exporter"
         },
-        "with-draco":
+        "draco":
         {
             "description": "Use Draco functionality",
             "dependencies":
