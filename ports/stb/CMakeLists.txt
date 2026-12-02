@@ -11,7 +11,6 @@ add_library(${PROJECT_NAME} INTERFACE)
 
 set(public_headers
     ${CMAKE_CURRENT_SOURCE_DIR}/stb_image.h
-    ${CMAKE_CURRENT_SOURCE_DIR}/stb_image_resize2.h
     ${CMAKE_CURRENT_SOURCE_DIR}/stb_image_write.h
     ${CMAKE_CURRENT_SOURCE_DIR}/stb_truetype.h
     # more to be added if needed
@@ -27,4 +26,5 @@ target_include_directories(${PROJECT_NAME}
 
 set_target_properties(${PROJECT_NAME} PROPERTIES PUBLIC_HEADER "${public_headers}")
 
+set(PROJECT_NAMESPACE_FOR_PACKAGE "stb")
 include("${CMAKE_CURRENT_SOURCE_DIR}/Installing.cmake")

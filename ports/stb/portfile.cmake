@@ -4,7 +4,7 @@ set(VCPKG_BUILD_TYPE release)
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL git@github.com:nothings/stb.git
-    REF 904aa67e1e2d1dec92959df63e700b166d5c1022
+    REF 6b5799bae8a1fe3792691ef4b72ae26434c3e799
 )
 
 file(COPY
