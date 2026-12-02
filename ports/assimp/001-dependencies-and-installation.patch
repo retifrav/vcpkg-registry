@@ -343,20 +343,14 @@ index a61cd4d9f..2a0313226 100644
 -  ENDIF()
 -ENDIF ()
 diff --git a/cmake-modules/assimp-plain-config.cmake.in b/cmake-modules/assimp-plain-config.cmake.in
-index 6551dcb68..71b65b10f 100644
+index 6551dcb68..79b32d510 100644
 --- a/cmake-modules/assimp-plain-config.cmake.in
 +++ b/cmake-modules/assimp-plain-config.cmake.in
 @@ -1,9 +1,14 @@
  @PACKAGE_INIT@
  
--include("${CMAKE_CURRENT_LIST_DIR}/@TARGETS_EXPORT_NAME@.cmake")
 +include(CMakeFindDependencyMacro)
- 
--set(ASSIMP_ROOT_DIR ${PACKAGE_PREFIX_DIR})
--set(ASSIMP_LIBRARIES assimp::assimp)
--set(ASSIMP_BUILD_SHARED_LIBS @BUILD_SHARED_LIBS@)
--get_property(ASSIMP_INCLUDE_DIRS TARGET assimp::assimp PROPERTY INTERFACE_INCLUDE_DIRECTORIES)
--set(ASSIMP_LIBRARY_DIRS "")
++
 +if(@ASSIMP_BUILD_DRACO@)
 +    find_dependency(draco CONFIG REQUIRED)
 +endif()
@@ -364,8 +358,13 @@ index 6551dcb68..71b65b10f 100644
 +find_dependency(stb CONFIG REQUIRED)
 +find_dependency(zlib CONFIG REQUIRED)
 +
-+include("${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@Targets.cmake")
-+
+ include("${CMAKE_CURRENT_LIST_DIR}/@TARGETS_EXPORT_NAME@.cmake")
+ 
+-set(ASSIMP_ROOT_DIR ${PACKAGE_PREFIX_DIR})
+-set(ASSIMP_LIBRARIES assimp::assimp)
+-set(ASSIMP_BUILD_SHARED_LIBS @BUILD_SHARED_LIBS@)
+-get_property(ASSIMP_INCLUDE_DIRS TARGET assimp::assimp PROPERTY INTERFACE_INCLUDE_DIRECTORIES)
+-set(ASSIMP_LIBRARY_DIRS "")
 +check_required_components(@PROJECT_NAME@)
 diff --git a/code/AssetLib/Assbin/AssbinFileWriter.cpp b/code/AssetLib/Assbin/AssbinFileWriter.cpp
 index fd6b17002..32091cc2d 100644
@@ -534,7 +533,7 @@ index b7b08de3b..504f21796 100644
 +    zlib::zlib
 +    ${OPENDDL_PARSER_LIBRARIES}
 +    RapidJSON
-+    stb
++    stb::stb
 +  )
    if (ASSIMP_BUILD_DRACO)
 -    target_link_libraries(assimp ${draco_LIBRARIES})
