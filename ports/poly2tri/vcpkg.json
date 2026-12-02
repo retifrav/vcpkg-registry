@@ -1,0 +1,22 @@
+{
+    "name": "poly2tri",
+    "version": "2026.10.20",
+    "description": "2D constrained Delaunay triangulation library",
+    "homepage": "https://github.com/jhasse/poly2tri",
+    "license": "BSD-3-Clause",
+    "dependencies":
+    [
+        {
+            "name": "vcpkg-cmake",
+            "host": true
+        },
+        {
+            "name": "vcpkg-cmake-config",
+            "host": true
+        },
+        {
+            "name": "decovar-vcpkg-cmake",
+            "host": true
+        }
+    ]
+}

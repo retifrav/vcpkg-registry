@@ -1166,6 +1166,11 @@
             "baseline": "1.6.53",
             "port-version": 2
         },
+        "poly2tri":
+        {
+            "baseline": "2026.10.20",
+            "port-version": 0
+        },
         "proj":
         {
             "baseline": "9.7.0",
