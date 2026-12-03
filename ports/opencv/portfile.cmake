@@ -23,7 +23,9 @@ file(REMOVE_RECURSE
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "dynamic" OPENCV_BUILD_DYNAMIC)
 string(COMPARE EQUAL "${VCPKG_CRT_LINKAGE}" "static" OPENCV_CRT_STATIC)
 
-set(OPENCV_PACKAGE_NAME "OpenCV")
+# the package is upstream's OpenCV, its folder is in lower case, the same as the port's
+# own share/opencv/, as CMake matches the folder ignoring case
+set(OPENCV_PACKAGE_FOLDER "opencv")
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
@@ -70,7 +72,8 @@ vcpkg_cmake_configure(
         #
         -DBUILD_SHARED_LIBS=${OPENCV_BUILD_DYNAMIC}
         -DBUILD_WITH_STATIC_CRT=${OPENCV_CRT_STATIC}
-        -DOPENCV_OTHER_INSTALL_PATH=share/${OPENCV_PACKAGE_NAME}
+        -DOPENCV_CONFIG_INSTALL_PATH=share/${OPENCV_PACKAGE_FOLDER}
+        -DOPENCV_OTHER_INSTALL_PATH=share/${OPENCV_PACKAGE_FOLDER}
         #
         -DBUILD_ANDROID_EXAMPLES=0
         -DBUILD_ANDROID_PROJECTS=0
@@ -175,7 +178,7 @@ vcpkg_cmake_configure(
 vcpkg_cmake_install()
 
 vcpkg_cmake_config_fixup(
-    PACKAGE_NAME "${OPENCV_PACKAGE_NAME}"
+    PACKAGE_NAME "${OPENCV_PACKAGE_FOLDER}"
 )
 
 file(REMOVE_RECURSE

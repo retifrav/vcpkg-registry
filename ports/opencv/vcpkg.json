@@ -1,6 +1,7 @@
 {
     "name": "opencv",
     "version": "4.13.0",
+    "port-version": 1,
     "description": "Open Source Computer Vision",
     "homepage": "https://opencv.org",
     "license": "Apache-2.0",
@@ -27,7 +28,10 @@
             "description": "Enable imgcodecs module",
             "dependencies":
             [
-                "gdal",
+                {
+                    "name": "gdal",
+                    "version>=": "3.13.3"
+                },
                 "jpeg-turbo",
                 "png",
                 "tiff",
