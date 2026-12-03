@@ -941,6 +941,11 @@
             "baseline": "3.4.0",
             "port-version": 0
         },
+        "fast-float":
+        {
+            "baseline": "9.0.0",
+            "port-version": 0
+        },
         "fmt":
         {
             "baseline": "11.0.2",
