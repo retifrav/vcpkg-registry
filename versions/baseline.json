@@ -1294,7 +1294,7 @@
         "stb":
         {
             "baseline": "2026.11.19",
-            "port-version": 0
+            "port-version": 1
         },
         "stb-image-resize":
         {

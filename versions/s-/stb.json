@@ -3,6 +3,12 @@
     [
         {
             "version": "2026.11.19",
+            "port-version": 1,
+            "git-tree": "aeb8485fa243cf60e28492e9f9b4c8e1976ff5cd"
+        },
+        {
+            "version": "2026.11.19",
+            "port-version": 0,
             "git-tree": "8218aba3bac1c35694e5246ca84362d083175686"
         },
         {

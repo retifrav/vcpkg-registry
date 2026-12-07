@@ -1,6 +1,7 @@
 {
     "name": "stb",
     "version": "2026.11.19",
+    "port-version": 1,
     "description": "Single-file libraries for C/C++",
     "homepage": "https://github.com/nothings/stb",
     "license": "MIT OR Unlicense",
