@@ -28,18 +28,14 @@ option(INSTALL_DEPENDENCIES_TOO "Installing vcpkg-resolved dependencies" 0)
 # global debug postfix for libraries (executables still need to set it)
 set(CMAKE_DEBUG_POSTFIX "d" CACHE STRING "Filename postfix for libraries under DEBUG configuration")
 
+add_executable(${CMAKE_PROJECT_NAME})
+
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows" AND CRT_LINKAGE_STATIC)
     #add_compile_options("/MT")
-    if(POLICY CMP0091)
-        cmake_policy(SET CMP0091 NEW)
-    endif()
     set_property(TARGET ${CMAKE_PROJECT_NAME}
         PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"
     )
 endif()
-
-# here it's a top-level project for an executable, so CMAKE_PROJECT_NAME is fine
-add_executable(${CMAKE_PROJECT_NAME})
 
 set_target_properties(${CMAKE_PROJECT_NAME}
     PROPERTIES

@@ -3,21 +3,21 @@
 #include <iostream>
 #include <filesystem>
 
-// GLFW
-#include <glad/gl.h>
+// GLFW, without any graphics API headers, as those are needed only in the renderer implementation
+#define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
 
 // Dear ImGui
 #include <dearimgui/imgui.h>
 #include <dearimgui/imgui_stdlib.h>
 #include <dearimgui/imgui_impl_glfw.h>
-#include <dearimgui/imgui_impl_opengl3.h>
 
 // ImPlot
 #include <implot/implot.h>
 
 #include "functions.h"
 #include "imgui-style.h"
+#include "renderer.h"
 
 std::string programName = "GLFW and Dear ImGui";
 int windowWidth = 1200,
@@ -31,8 +31,6 @@ std::filesystem::path basePath = ".";
 std::string fontName = "JetBrainsMono-ExtraLight.ttf";
 
 GLFWwindow *glfWindow = NULL;
-// this will be adjusted depending on the supported OpenGL version
-std::string glsl_version = "";
 
 int counter = 0;
 
@@ -49,18 +47,15 @@ static void glfw_error_callback(int error, const char *description)
               << std::endl;
 }
 
-static void framebuffer_size_callback(GLFWwindow *window, int width, int height)
-{
-    glViewport(0, 0, width, height);
-}
-
 void teardown()
 {
     ImPlot::DestroyContext();
 
-    ImGui_ImplOpenGL3_Shutdown();
+    rendererShutdownDearImGui();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
+
+    rendererShutdown();
 
     if (glfWindow != NULL) { glfwDestroyWindow(glfWindow); }
     glfwTerminate();
@@ -80,31 +75,8 @@ bool initializeGLFW()
         std::cout << "[DEBUG] GLFW initialized" << std::endl;
     }
 
-    glfwWindowHint(GLFW_DOUBLEBUFFER , 1);
-    glfwWindowHint(GLFW_DEPTH_BITS, 24);
-    glfwWindowHint(GLFW_STENCIL_BITS, 8);
-
-#ifdef __APPLE__
-    // GLSL 150 + GL 4.1
-    glsl_version = "#version 410";
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
-    // required on Mac OS
-    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
-//#elif __linux__
-//    // GLSL 150 + GL 4.3
-//    glsl_version = "#version 430";
-//    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-//    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-//#elif _WIN32
-#else
-    // GLSL 130 + GL 4.6
-    glsl_version = "#version 460";
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
-#endif
-
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    // OpenGL version and profile, or no OpenGL context at all for other graphics APIs
+    rendererSetWindowHints();
 
 #ifdef __APPLE__
     // to prevent 1200x800 from becoming 2400x1600
@@ -149,61 +121,6 @@ bool initializeGLFW()
         GLFW_DONT_CARE
     );
 
-    // watch window resizing
-    glfwSetFramebufferSizeCallback(glfWindow, framebuffer_size_callback);
-
-    glfwMakeContextCurrent(glfWindow);
-    // VSync
-    glfwSwapInterval(1);
-
-    std::cout << "[DEBUG] OpenGL from GLFW "
-              << glfwGetWindowAttrib(glfWindow, GLFW_CONTEXT_VERSION_MAJOR)
-              << "."
-              << glfwGetWindowAttrib(glfWindow, GLFW_CONTEXT_VERSION_MINOR)
-              << std::endl;
-
-    return true;
-}
-
-bool initializeGLAD()
-{
-    // load all OpenGL function pointers with glad, as without it not all the OpenGL functions
-    // will be available, such as glGetString(GL_RENDERER), and application might even segfault
-
-    // old way (glad v0.1.36)
-    /*
-    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
-    {
-        std::cerr << "[ERROR] Couldn't initialize GLAD" << std::endl;
-        return false;
-    }
-    else
-    {
-        std::cout << "[DEBUG] GLAD initialized" << std::endl;
-    }
-
-    std::cout << "[DEBUG] OpenGL renderer: " << glGetString(GL_RENDERER) << std::endl;
-    std::cout << "[DEBUG] OpenGL from glad "
-              << GLVersion.major << "." << GLVersion.minor
-              << std::endl;
-    */
-
-    // new way (glad v2.0.8)
-    int version = gladLoadGL(glfwGetProcAddress);
-    if (version == 0)
-    {
-        std::cerr << "[ERROR] Failed to initialize OpenGL context with glad" << std::endl;
-        return false;
-    }
-    else
-    {
-        std::cout << "[DEBUG] OpenGL from glad: "
-                  << GLAD_VERSION_MAJOR(version)
-                  << "."
-                  << GLAD_VERSION_MINOR(version)
-                  << std::endl;
-    }
-
     return true;
 }
 
@@ -224,15 +141,14 @@ bool initializeDearImGui()
     setImGuiStyle(highDPIscaleFactor);
 
     // setup platform/renderer bindings
-    if (!ImGui_ImplGlfw_InitForOpenGL(glfWindow, true)) { return false; }
-    if (!ImGui_ImplOpenGL3_Init(glsl_version.c_str())) { return false; }
+    if (!rendererInitializeDearImGui(glfWindow)) { return false; }
 
     return true;
 }
 
+// called by rendererRenderFrame() after it has started the renderer backend frame
 void composeDearImGuiFrame()
 {
-    ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
 
     ImGui::NewFrame();
@@ -288,6 +204,13 @@ void composeDearImGuiFrame()
         ImGui::Dummy(ImVec2(0.0f, 3.0f));
         ImGui::TextColored(ImVec4(1.0f, 0.0f, 1.0f, 1.0f), "ImPlot");
         ImGui::Text("%s", IMPLOT_VERSION);
+
+        // which graphics API renders this, and which GLFW version (in brackets)
+        // the platform backend was compiled against
+        ImGui::Dummy(ImVec2(0.0f, 3.0f));
+        ImGui::TextColored(ImVec4(1.0f, 0.0f, 1.0f, 1.0f), "Backends");
+        ImGui::TextWrapped("%s", ImGui::GetIO().BackendPlatformName);
+        ImGui::TextWrapped("%s", ImGui::GetIO().BackendRendererName);
 
         ImGui::Dummy(ImVec2(0.0f, 10.0f));
         ImGui::Separator();
@@ -375,6 +298,8 @@ void composeDearImGuiFrame()
 
         ImGui::End();
     }
+
+    ImGui::Render();
 }
 
 int main(int argc, char *argv[])
@@ -402,9 +327,9 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    if (!initializeGLAD())
+    if (!rendererInitialize(glfWindow))
     {
-        std::cerr << "[ERROR] glad initialization failed" << std::endl;
+        std::cerr << "[ERROR] Renderer initialization failed" << std::endl;
         return EXIT_FAILURE;
     }
 
@@ -417,16 +342,8 @@ int main(int argc, char *argv[])
     // rendering loop
     while (!glfwWindowShouldClose(glfWindow))
     {
-        // the frame starts with a clean scene
-        glClearColor(backgroundR, backgroundG, backgroundB, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-
-        // Dear ImGui frame
-        composeDearImGuiFrame();
-        ImGui::Render();
-        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
-
-        glfwSwapBuffers(glfWindow);
+        // clean scene, Dear ImGui frame and presenting it
+        rendererRenderFrame(composeDearImGuiFrame, backgroundR, backgroundG, backgroundB);
 
         // continuous rendering, even if window is not visible or minimized
         glfwPollEvents();

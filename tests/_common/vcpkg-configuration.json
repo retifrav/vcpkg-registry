@@ -3,7 +3,7 @@
     {
         "kind": "git",
         "repository": "git@github.com:retifrav/vcpkg-registry.git",
-        "baseline": "e76cc51d745d7cb24d38565d407da0fe45d81c8c"
+        "baseline": "92c874d5789a184d771fae77ed88a0f69093a6c0"
     },
     "registries": []
 }

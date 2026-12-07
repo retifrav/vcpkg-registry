@@ -1,17 +1,58 @@
 {
     "dependencies":
     [
-        "glad",
         "glfw",
         {
+            "$comment": "Without default features, so a build for one renderer has no other renderer backends in it",
             "name": "dearimgui",
+            "default-features": false,
             "features":
             [
-                "backend-glfw-opengl"
+                "platform-glfw"
             ]
         },
         "implot"
     ],
+    "features":
+    {
+        "metal":
+        {
+            "description": "Rendering with Metal (Mac OS only)",
+            "dependencies":
+            [
+                {
+                    "name": "dearimgui",
+                    "default-features": false,
+                    "features": [ "backend-metal" ]
+                }
+            ]
+        },
+        "opengl":
+        {
+            "description": "Rendering with OpenGL",
+            "dependencies":
+            [
+                "glad",
+                {
+                    "name": "dearimgui",
+                    "default-features": false,
+                    "features": [ "backend-opengl" ]
+                }
+            ]
+        },
+        "vulkan":
+        {
+            "description": "Rendering with Vulkan (Vulkan headers and loader come from the system)",
+            "dependencies":
+            [
+                {
+                    "name": "dearimgui",
+                    "default-features": false,
+                    "features": [ "backend-vulkan" ]
+                }
+            ]
+        }
+    },
     "overrides":
     [
     ]

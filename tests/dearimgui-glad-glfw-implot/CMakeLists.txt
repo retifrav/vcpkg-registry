@@ -1,9 +1,31 @@
 cmake_minimum_required(VERSION 3.22)
 
+# graphics API to render with, OpenGL is the default, as it is the only one available on every desktop platform
+set(RENDERER_OPTIONS
+    "OpenGL"
+    "Vulkan"
+    "Metal"
+)
+set(RENDERER "OpenGL" CACHE STRING "Graphics API to render with: ${RENDERER_OPTIONS}")
+set_property(CACHE RENDERER PROPERTY STRINGS ${RENDERER_OPTIONS})
+if(NOT RENDERER IN_LIST RENDERER_OPTIONS)
+    message(FATAL_ERROR "Unknown RENDERER value: ${RENDERER}, should be one of: ${RENDERER_OPTIONS}")
+endif()
+# the renderer also selects the `vcpkg.json` feature with its dependencies (`opengl`, `vulkan` or `metal`).
+# This has to be done before `project()`, because vcpkg toolchain installs the manifest dependencies
+# when the first `project()` call loads it
+string(TOLOWER "${RENDERER}" RENDERER_FEATURE)
+list(APPEND VCPKG_MANIFEST_FEATURES "${RENDERER_FEATURE}")
+
 project("dearimgui-glad-glfw-implot"
     DESCRIPTION "Testing vcpkg ports for Dear ImGui, glad, GLFW and ImPlot"
     LANGUAGES CXX
 )
+
+# for builds without vcpkg, where the `metal` feature would not have stopped it already
+if(RENDERER STREQUAL "Metal" AND NOT APPLE)
+    message(FATAL_ERROR "Metal is available only on Apple platforms")
+endif()
 
 set(REQUIRED_CPP_STANDARD 17 CACHE STRING "Required C++ standard")
 if(DEFINED CMAKE_CXX_STANDARD)
@@ -25,22 +47,33 @@ option(INSTALL_DEPENDENCIES_TOO "Installing vcpkg-resolved dependencies" 0)
 
 set(CMAKE_DEBUG_POSTFIX "d" CACHE STRING "Filename postfix for libraries under DEBUG configuration")
 
+add_executable(${CMAKE_PROJECT_NAME})
+
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows" AND CRT_LINKAGE_STATIC)
     #add_compile_options("/MT")
-    if(POLICY CMP0091)
-        cmake_policy(SET CMP0091 NEW)
-    endif()
     set_property(TARGET ${CMAKE_PROJECT_NAME}
         PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"
     )
 endif()
 
-add_executable(${CMAKE_PROJECT_NAME})
-
 set(sources
     src/main.cpp
     src/functions.cpp
 )
+# one implementation of `src/renderer.h` for the selected graphics API
+if(RENDERER STREQUAL "OpenGL")
+    list(APPEND sources src/renderer-opengl.cpp)
+elseif(RENDERER STREQUAL "Vulkan")
+    list(APPEND sources src/renderer-vulkan.cpp)
+elseif(RENDERER STREQUAL "Metal")
+    enable_language(OBJCXX)
+    list(APPEND sources src/renderer-metal.mm)
+    # the Metal code relies on Automatic Reference Counting, like upstream's examples do
+    set_source_files_properties(src/renderer-metal.mm
+        PROPERTIES
+            COMPILE_OPTIONS "-fobjc-arc"
+    )
+endif()
 
 set(resource_files
     JetBrainsMono-ExtraLight.ttf
@@ -56,21 +89,41 @@ target_include_directories(${CMAKE_PROJECT_NAME}
         src
 )
 
-find_package(OpenGL REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
-find_package(glad CONFIG REQUIRED)
 find_package(dearimgui CONFIG REQUIRED)
 find_package(implot CONFIG REQUIRED)
 
 target_link_libraries(${CMAKE_PROJECT_NAME}
     PRIVATE
-        ${OPENGL_gl_LIBRARY}
         glfw
-        glad::glad
         dearimgui::dearimgui
         dearimgui::implot
 )
 
+if(RENDERER STREQUAL "OpenGL")
+    find_package(OpenGL REQUIRED)
+    find_package(glad CONFIG REQUIRED)
+
+    target_link_libraries(${CMAKE_PROJECT_NAME}
+        PRIVATE
+            ${OPENGL_gl_LIBRARY}
+            glad::glad
+    )
+elseif(RENDERER STREQUAL "Vulkan")
+    # from system packages, as Dear ImGui's Vulkan backend itself (Vulkan SDK on Windows and Mac OS)
+    find_package(Vulkan REQUIRED)
+
+    target_link_libraries(${CMAKE_PROJECT_NAME}
+        PRIVATE
+            Vulkan::Vulkan
+    )
+elseif(RENDERER STREQUAL "Metal")
+    target_link_libraries(${CMAKE_PROJECT_NAME}
+        PRIVATE
+            "-framework Metal"
+            "-framework QuartzCore"
+    )
+endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     target_link_libraries(${CMAKE_PROJECT_NAME}
