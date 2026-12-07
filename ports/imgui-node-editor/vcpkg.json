@@ -1,6 +1,7 @@
 {
     "name": "imgui-node-editor",
     "version": "0.9.4",
+    "port-version": 1,
     "description": "Node editor based on Dear ImGui",
     "homepage": "https://github.com/thedmd/imgui-node-editor",
     "license": "MIT",
@@ -20,6 +21,11 @@
         },
         {
             "name": "dearimgui",
+            "default-features": false,
+            "features":
+            [
+                "with-internal"
+            ],
             "version>=": "1.93.0"
         }
     ]
