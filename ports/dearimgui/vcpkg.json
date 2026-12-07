@@ -1,6 +1,6 @@
 {
     "name": "dearimgui",
-    "version": "1.93.0",
+    "version": "1.93.1",
     "description": "Bloat-free Graphical User interface for C++ with minimal dependencies",
     "homepage": "https://github.com/ocornut/imgui",
     "license": "MIT",
@@ -17,31 +17,33 @@
         {
             "name": "decovar-vcpkg-cmake",
             "host": true
+        },
+        {
+            "name": "stb",
+            "version>=": "2026.11.19#1"
         }
     ],
     "default-features":
     [
-        "backend-glfw-opengl",
+        "backend-opengl",
+        "platform-glfw",
         "with-internal",
         "with-stb-textedit"
     ],
     "features":
     {
-        "backend-glfw-opengl":
+        "backend-metal":
         {
-            "description": "Using GLFW with OpenGL",
-            "dependencies":
-            [
-                "glfw"
-            ]
+            "description": "Metal renderer backend",
+            "supports": "osx"
         },
-        "backend-glfw-vulkan":
+        "backend-opengl":
         {
-            "description": "Using GLFW with Vulkan",
-            "dependencies":
-            [
-                "glfw"
-            ]
+            "description": "OpenGL renderer backend (OpenGL 3 and newer, OpenGL ES 2 and 3)"
+        },
+        "backend-vulkan":
+        {
+            "description": "Vulkan renderer backend, Vulkan headers and loader come from the system (such as Vulkan SDK)"
         },
         "docking":
         {
@@ -55,9 +57,18 @@
         {
             "description": "Enable bundled math operators"
         },
+        "platform-glfw":
+        {
+            "description": "GLFW platform backend",
+            "dependencies":
+            [
+                "glfw"
+            ]
+        },
         "platform-win32":
         {
-            "description": "Support for win32"
+            "description": "Win32 platform backend",
+            "supports": "windows"
         },
         "with-internal":
         {
