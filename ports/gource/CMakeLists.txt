@@ -199,7 +199,7 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
         ${OPENGL_gl_LIBRARY}
         ${OPENGL_glu_LIBRARY} # GLEW does not link it since 2.3.0
         freetype
-        glew::glew
+        GLEW::glew
         glm::glm
         pcre::pcre2-posix
         png

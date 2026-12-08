@@ -1004,7 +1004,7 @@
         "gource":
         {
             "baseline": "0.55.0",
-            "port-version": 2
+            "port-version": 3
         },
         "gsl":
         {

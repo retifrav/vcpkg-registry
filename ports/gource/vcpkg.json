@@ -1,7 +1,7 @@
 {
     "name": "gource",
     "version": "0.55.0",
-    "port-version": 2,
+    "port-version": 3,
     "description": "Visualization tool for source control repositories",
     "homepage": "https://gource.io/",
     "license": "GPL-3.0-or-later",
@@ -26,7 +26,7 @@
         "freetype",
         {
             "name": "glew",
-            "version>=": "2.3.1"
+            "version>=": "2.3.1#1"
         },
         "glm",
         "pcre",
