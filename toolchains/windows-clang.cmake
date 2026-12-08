@@ -157,23 +157,16 @@ if(NOT _CMAKE_IN_TRY_COMPILE)
     set(CMAKE_C_FLAGS_RELEASE "/O2 /Oi ${CLANG_FLAGS_RELEASE} ${VCPKG_C_FLAGS_RELEASE} ${VCPKG_CRT_LINK_FLAG_PREFIX} ${CLANG_C_LTO_FLAGS} /DNDEBUG" CACHE STRING "")
 
     set(CMAKE_CXX_FLAGS "${CMAKE_CL_NOLOGO} /EHsc /GR ${windows_definitions} ${arch_flags} ${VCPKG_CXX_FLAGS} ${CLANG_FLAGS} ${CHARSET_FLAG} ${std_cxx_flags}" CACHE STRING "") # ${ignore_werror}
-    set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG} /FC ${VCPKG_CXX_FLAGS_DEBUG} ${VCPKG_DBG_FLAG}" CACHE STRING "")
-    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} ${VCPKG_CXX_FLAGS_RELEASE} ${CLANG_CXX_LTO_FLAGS}" CACHE STRING "")
+    # not reusing the C flags, otherwise `VCPKG_C_FLAGS_*` gets into of C++ compiles and some other flags get duplicated
+    set(CMAKE_CXX_FLAGS_DEBUG "/Od /Ob0 /GS /RTC1 /FC ${VCPKG_CXX_FLAGS_DEBUG} ${VCPKG_CRT_LINK_FLAG_PREFIX}d ${VCPKG_DBG_FLAG} /D_DEBUG" CACHE STRING "")
+    set(CMAKE_CXX_FLAGS_RELEASE "/O2 /Oi ${CLANG_FLAGS_RELEASE} ${VCPKG_CXX_FLAGS_RELEASE} ${VCPKG_CRT_LINK_FLAG_PREFIX} ${CLANG_CXX_LTO_FLAGS} /DNDEBUG" CACHE STRING "")
 
     # linker flags (perhaps replace all that with what default Windows toolchain does)
     foreach(linker IN ITEMS "SHARED" "MODULE" "EXE")
-        set(CMAKE_${linker}_LINKER_FLAGS_INIT "${CMAKE_CL_NOLOGO} /INCREMENTAL:NO /Brepro ${VCPKG_LINKER_FLAGS}" CACHE STRING "")
         set(CMAKE_${linker}_LINKER_FLAGS "${CMAKE_CL_NOLOGO} /INCREMENTAL:NO /Brepro ${VCPKG_LINKER_FLAGS}" CACHE STRING "")
         set(CMAKE_${linker}_LINKER_FLAGS_DEBUG "/DEBUG:FULL ${VCPKG_LINKER_FLAGS_DEBUG}" CACHE STRING "")
-        set(CMAKE_${linker}_LINKER_FLAGS_RELEASE "/DEBUG /OPT:REF /OPT:ICF ${VCPKG_LINKER_FLAGS_RELEASE}" CACHE STRING "") # ${sanitizer_path} ${sanitizer_libs}
-    endforeach()
-    #
-    foreach(lang IN ITEMS C CXX)
-        foreach(linker IN ITEMS "SHARED" "MODULE" "EXE")
-            set(CMAKE_${lang}_${linker}_LINKER_FLAGS "${CMAKE_${linker}_LINKER_FLAGS}" CACHE STRING "")
-            set(CMAKE_${lang}_${linker}_LINKER_FLAGS_DEBUG "${CMAKE_${linker}_LINKER_FLAGS_DEBUG}" CACHE STRING "")
-            set(CMAKE_${lang}_${linker}_LINKER_FLAGS_RELEASE "${CMAKE_${linker}_LINKER_FLAGS_RELEASE}" CACHE STRING "")
-        endforeach()
+        # no `/DEBUG` in Release, otherwise linker writes a PDB for every DLL and executable a port builds
+        set(CMAKE_${linker}_LINKER_FLAGS_RELEASE "/OPT:REF /OPT:ICF ${VCPKG_LINKER_FLAGS_RELEASE}" CACHE STRING "") # ${sanitizer_path} ${sanitizer_libs}
     endforeach()
 
     # assembler flags
