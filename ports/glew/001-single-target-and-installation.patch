@@ -191,7 +191,7 @@ index 5649972..78db007 100644
 -  COMPONENT Development)
 +set_target_properties (glew PROPERTIES PUBLIC_HEADER "${GLEW_PUBLIC_HEADERS_FILES}")
 +set (PROJECT_INCLUDES_NAME_FOR_PACKAGE GL)
-+set (PROJECT_NAMESPACE_FOR_PACKAGE glew)
++set (PROJECT_NAMESPACE_FOR_PACKAGE GLEW)
 +# project() has no version, because it is parsed from config/version later
 +set (PROJECT_VERSION ${GLEW_VERSION})
 +include ("${CMAKE_CURRENT_SOURCE_DIR}/Installing.cmake")

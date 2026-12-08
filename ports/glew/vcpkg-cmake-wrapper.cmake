@@ -12,7 +12,7 @@ if(
     list(JOIN ARGS " " _glew_find_package_arguments)
     message(FATAL_ERROR
         "find_package(${_glew_find_package_arguments}) is not supported, "
-        "use find_package(glew CONFIG REQUIRED) and link to glew::glew"
+        "use find_package(glew CONFIG REQUIRED) and link to GLEW::glew or GLEW::GLEW"
     )
 endif()
 unset(_glew_package_name)

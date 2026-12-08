@@ -1,6 +1,7 @@
 {
     "name": "glew",
     "version": "2.3.1",
+    "port-version": 1,
     "description": "The OpenGL Extension Wrangler Library",
     "homepage": "http://glew.sourceforge.net/",
     "license": "BSD-3-Clause AND MIT",

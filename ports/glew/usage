@@ -1,7 +1,9 @@
 To use GLEW in your project:
 
     find_package(glew CONFIG REQUIRED)
-    target_link_libraries(${PROJECT_NAME} PRIVATE glew::glew)
+    target_link_libraries(${PROJECT_NAME} PRIVATE GLEW::glew)
+
+GLEW::GLEW is the same library, as with upstream's own CMake config.
 
 GLEW does not link GLU, so if you call GLU functions, then you need to link it yourself:
 

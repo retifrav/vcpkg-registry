@@ -7,4 +7,16 @@ find_dependency(OpenGL)
 
 include("${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@Targets.cmake")
 
+# upstream's glew-config.cmake also creates GLEW::GLEW as a copy of either GLEW::glew (shared)
+# or GLEW::glew_s (static), and that is the name most consumers link, as upstream's own test,
+# CMake's FindGLEW and other package managers advertise it. Here GLEW::glew is the only library
+# in either linkage, so an alias is enough, and unlike an INTERFACE wrapper it keeps the type
+# and the file locations of the real target, as upstream's copy does. An alias of an imported
+# target that is not global needs CMake 3.18, and it has the same directory scope as that target.
+# The guard is for a repeated find_package() in the same directory, where the targets file
+# returns early, as the targets already exist
+if(NOT TARGET GLEW::GLEW)
+    add_library(GLEW::GLEW ALIAS GLEW::glew)
+endif()
+
 check_required_components(@PROJECT_NAME@)
