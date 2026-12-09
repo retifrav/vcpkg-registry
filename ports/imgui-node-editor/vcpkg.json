@@ -1,7 +1,7 @@
 {
     "name": "imgui-node-editor",
     "version": "0.9.4",
-    "port-version": 1,
+    "port-version": 2,
     "description": "Node editor based on Dear ImGui",
     "homepage": "https://github.com/thedmd/imgui-node-editor",
     "license": "MIT",
@@ -17,7 +17,8 @@
         },
         {
             "name": "decovar-vcpkg-cmake",
-            "host": true
+            "host": true,
+            "version>=": "2026-12-09"
         },
         {
             "name": "dearimgui",

@@ -6,6 +6,8 @@ project("ImGuiNodeEditor"
     VERSION "${IMGUINODEEDITOR_VERSION}"
 )
 
+include(GNUInstallDirs)
+
 set(REQUIRED_CPP_STANDARD 14 CACHE STRING "Required C++ standard")
 if(DEFINED CMAKE_CXX_STANDARD)
     if(CMAKE_CXX_STANDARD LESS ${REQUIRED_CPP_STANDARD})
@@ -57,6 +59,8 @@ target_compile_features(${PROJECT_NAME} PUBLIC "cxx_std_${REQUIRED_CPP_STANDARD}
 set_target_properties(${PROJECT_NAME} PROPERTIES PUBLIC_HEADER "${public_headers}")
 
 find_package(dearimgui CONFIG REQUIRED)
+# the installed config has to find it too
+list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "dearimgui CONFIG REQUIRED")
 target_link_libraries(${PROJECT_NAME}
     PRIVATE # PUBLIC
         dearimgui::dearimgui
