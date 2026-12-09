@@ -893,7 +893,7 @@
         },
         "decovar-vcpkg-cmake":
         {
-            "baseline": "2025-10-22",
+            "baseline": "2026-12-09",
             "port-version": 0
         },
         "deflate":
