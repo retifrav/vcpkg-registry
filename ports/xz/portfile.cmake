@@ -1,3 +1,14 @@
+# lzma (LZMA SDK) names its library lzma too, so both ports install lib/liblzma.a (lzma.lib
+# on Windows) and the same files of the shared and Debug variants. The lzma port needs
+# to have this check too
+if(EXISTS "${CURRENT_INSTALLED_DIR}/share/lzma/copyright")
+    message(
+        FATAL_ERROR
+            "Can't build xz when lzma (LZMA SDK) is already installed, as both install their library as lzma. "
+            "You need to remove lzma before installing xz."
+    )
+endif()
+
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL git@github.com:tukaani-project/xz.git
