@@ -10,11 +10,11 @@ It is the `version` scheme and not `version-date`, because `portfile.cmake` pass
 
 `001-installation.patch` replaces the upstream installation, and it has to keep these properties when it is rebased onto a new upstream version:
 
-- one `INTERFACE` target, called `RapidJSON` like the project and exported without a namespace, with the CMake package config in `share/RapidJSON/`, installed by the common `Installing.cmake` and `Config.cmake.in` from `decovar-vcpkg-cmake`. Consumers do `find_package(RapidJSON CONFIG REQUIRED)` and link to `RapidJSON`
+- one `INTERFACE` target, called `RapidJSON` like the project and exported without a namespace, with the CMake package config in `share/rapidjson/` (*`Installing.cmake` names the folder after the package in lower case, while `RapidJSONConfig.cmake` and the other files keep upstream's case*), installed by the common `Installing.cmake` and `Config.cmake.in` from `decovar-vcpkg-cmake`. Consumers do `find_package(RapidJSON CONFIG REQUIRED)` and link to `RapidJSON`
 - the public headers are installed into `include/rapidjson/`, so consumers include them as `<rapidjson/document.h>`
 - `RAPIDJSON_HAS_STDSTRING` (*which `portfile.cmake` enables*) and `RAPIDJSON_USE_MEMBERSMAP` (*which it disables*) are `INTERFACE` compile definitions of the target and not `add_definitions()`. The library is header-only, so a definition reaches the consumers only through the target, and all of them have to agree on these two
 - the C++ standard is the `cxx_std_11` compile feature of the target, the upstream `RAPIDJSON_BUILD_CXX11`/`17`/`20` options are removed
-- `include(GNUInstallDirs)` comes before `target_include_directories()`, otherwise `$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>` expands to nothing. `Installing.cmake` adds the same folder once more with `INCLUDES DESTINATION`, so `RapidJSONTargets.cmake` lists `${_IMPORT_PREFIX}/include` twice, which is harmless
+- `include(GNUInstallDirs)` comes before `target_include_directories()`, otherwise `$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>` expands to nothing, and the exported target has no include folder at all: `Installing.cmake` does not add one (*it had `INCLUDES DESTINATION` before `decovar-vcpkg-cmake` 2026-12-09*)
 
 The target is not the lower-case namespaced `rapidjson::rapidjson` at the moment, but it should be considered even though it would involve updating at least `assimp` port.
 

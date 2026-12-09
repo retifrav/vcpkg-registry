@@ -1204,7 +1204,7 @@
         "rapidjson":
         {
             "baseline": "2026.11.3",
-            "port-version": 0
+            "port-version": 1
         },
         "rapidxml":
         {
