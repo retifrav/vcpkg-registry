@@ -19,7 +19,7 @@ file(REMOVE
 )
 
 file(COPY
-    "${CMAKE_CURRENT_LIST_DIR}/Config.cmake.in"
+    "${CURRENT_HOST_INSTALLED_DIR}/share/decovar-vcpkg-cmake/common/Config.cmake.in"
     DESTINATION "${SOURCE_PATH}"
 )
 file(COPY

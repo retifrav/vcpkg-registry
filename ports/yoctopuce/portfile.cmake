@@ -10,15 +10,11 @@ file(COPY
     "${CURRENT_HOST_INSTALLED_DIR}/share/decovar-vcpkg-cmake/common/Installing.cmake"
     DESTINATION "${SOURCE_PATH}/Sources"
 )
-# CMake config template for yoctopuce
-file(COPY
-    "${CMAKE_CURRENT_LIST_DIR}/Config.cmake.in"
-    DESTINATION "${SOURCE_PATH}/Sources"
-)
-# CMake config template for yapi
+# one CMake config template for both projects (yoctopuce and yapi): the module takes it
+# from its own folder, and yapi includes the module from this folder too
 file(COPY
     "${CURRENT_HOST_INSTALLED_DIR}/share/decovar-vcpkg-cmake/common/Config.cmake.in"
-    DESTINATION "${SOURCE_PATH}/Sources/yapi"
+    DESTINATION "${SOURCE_PATH}/Sources"
 )
 
 vcpkg_cmake_configure(

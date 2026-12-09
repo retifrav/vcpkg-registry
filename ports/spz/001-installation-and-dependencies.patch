@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index ca49824..04ec922 100644
+index ca49824..ddd7166 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -1,14 +1,17 @@
+@@ -1,14 +1,20 @@
 -cmake_minimum_required(VERSION 3.10)
 +cmake_minimum_required(VERSION 3.22)
 +
@@ -15,16 +15,19 @@ index ca49824..04ec922 100644
 +  VERSION ${SPZ_VERSION}
 +)
  
--include(GNUInstallDirs)
-+set(CMAKE_DEBUG_POSTFIX "d" CACHE STRING "Filename postfix for libraries under DEBUG configuration")
+ include(GNUInstallDirs)
  
- # zlib is required to build the project
+-# zlib is required to build the project
 -find_package(ZLIB REQUIRED)
++set(CMAKE_DEBUG_POSTFIX "d" CACHE STRING "Filename postfix for libraries under DEBUG configuration")
++
++# zlib is required to build the project, and the installed config has to find it too
 +find_package(zlib CONFIG REQUIRED)
++list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "zlib CONFIG REQUIRED")
  
  set(spz_sources
    "${CMAKE_CURRENT_SOURCE_DIR}/src/cc/load-spz.cc"
-@@ -26,7 +29,7 @@ set(spz_headers
+@@ -26,7 +32,7 @@ set(spz_headers
  add_library(spz ${spz_sources})
  add_library(spz::spz ALIAS spz)
  
@@ -33,7 +36,7 @@ index ca49824..04ec922 100644
  
  target_include_directories(spz
    PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/cc>
-@@ -41,33 +44,5 @@ set_target_properties(spz PROPERTIES
+@@ -41,33 +47,5 @@ set_target_properties(spz PROPERTIES
  
  # Installation
  

@@ -32,6 +32,8 @@ target_sources(${PROJECT_NAME}
 # )
 
 find_package(zlib CONFIG REQUIRED)
+# the installed config has to find it too
+list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "zlib CONFIG REQUIRED")
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
         zlib

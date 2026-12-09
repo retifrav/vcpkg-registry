@@ -1,17 +1,19 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index da1917e..d1a252d 100644
+index da1917e..82f4bec 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -1,6 +1,6 @@
+@@ -1,6 +1,8 @@
 -cmake_minimum_required(VERSION 3.12)
 +cmake_minimum_required(VERSION 3.28)
  
 -project(libspng C)
 +project(spng C)
++
++include(GNUInstallDirs)
  
  set(CMAKE_C_STANDARD 99)
  
-@@ -10,99 +10,57 @@ set(SPNG_REVISION 4)
+@@ -10,99 +12,59 @@ set(SPNG_REVISION 4)
  set(SPNG_VERSION ${SPNG_MAJOR}.${SPNG_MINOR}.${SPNG_REVISION})
  
  option(ENABLE_OPT "Enable architecture-specific optimizations" ON)
@@ -21,14 +23,13 @@ index da1917e..d1a252d 100644
  
 -include(GNUInstallDirs)
 -include(CMakePackageConfigHelpers)
--
++set(CMAKE_DEBUG_POSTFIX "d" CACHE STRING "Filename postfix for libraries under DEBUG configuration")
+ 
 -if(NOT CMAKE_HOST_WIN32)
 -    set(MATH_LIBRARY "m")
 -else()
 -    set(MATH_LIBRARY "")
 -endif()
-+set(CMAKE_DEBUG_POSTFIX "d" CACHE STRING "Filename postfix for libraries under DEBUG configuration")
-+
 +add_library(${PROJECT_NAME})
  
  if(NOT ENABLE_OPT)
@@ -86,6 +87,8 @@ index da1917e..d1a252d 100644
 -set(targets_export_name SPNGTargets)
 -set(config_install_dir "${CMAKE_INSTALL_LIBDIR}/cmake/spng")
 +find_package(zlib CONFIG REQUIRED)
++# the installed config has to find it too
++list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "zlib CONFIG REQUIRED")
  
 -configure_package_config_file(cmake/Config.cmake.in ${project_config}
 -  INSTALL_DESTINATION ${config_install_dir}
@@ -98,10 +101,7 @@ index da1917e..d1a252d 100644
 -write_basic_package_version_file(${project_version_config}
 -  VERSION ${SPNG_VERSION}
 -  COMPATIBILITY SameMajorVersion
-+target_link_libraries(${PROJECT_NAME}
-+    PRIVATE
-+        zlib::zlib
- )
+-)
 -
 -install(
 -  TARGETS ${spng_TARGETS}
@@ -110,6 +110,22 @@ index da1917e..d1a252d 100644
 -  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 -  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 -  INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+-)
+-
+-install(FILES spng/spng.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+-
+-install(
+-  FILES ${project_config} ${project_version_config}
+-  DESTINATION ${config_install_dir}
++target_link_libraries(${PROJECT_NAME}
++    PRIVATE
++        zlib::zlib
+ )
+-
+-install(
+-  EXPORT ${targets_export_name}
+-  NAMESPACE "spng::"
+-  DESTINATION ${config_install_dir}
 +find_library(MATH_LIBRARY m)
 +if(MATH_LIBRARY)
 +    target_link_libraries(${PROJECT_NAME}
@@ -118,19 +134,6 @@ index da1917e..d1a252d 100644
  )
 +endif()
  
--install(FILES spng/spng.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
--
--install(
--  FILES ${project_config} ${project_version_config}
--  DESTINATION ${config_install_dir}
--)
--
--install(
--  EXPORT ${targets_export_name}
--  NAMESPACE "spng::"
--  DESTINATION ${config_install_dir}
--)
--
 -if(NOT CMAKE_HOST_WIN32 OR CYGWIN OR MINGW)
 -    set(prefix      ${CMAKE_INSTALL_PREFIX})
 -    set(exec_prefix ${CMAKE_INSTALL_PREFIX})

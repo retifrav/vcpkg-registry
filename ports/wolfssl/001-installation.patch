@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 79d44dd61..a57ec45ae 100644
+index 79d44dd..6ef4ec6 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -19,23 +19,16 @@
@@ -41,7 +41,16 @@ index 79d44dd61..a57ec45ae 100644
  # Support for forcing 32-bit mode
  # TODO: detect platform from other options
  add_option("WOLFSSL_32BIT"
-@@ -5026,109 +5017,31 @@ list(JOIN HEADER_EXCLUDE "|" EXCLUDED_HEADERS_REGEX)
+@@ -642,6 +633,8 @@ if(NOT WOLFSSL_SINGLE_THREADED)
+     if(CMAKE_USE_PTHREADS_INIT)
+         list(APPEND WOLFSSL_LINK_LIBS Threads::Threads)
+         set(HAVE_PTHREAD 1)
++        # the installed config has to find it too
++        list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "Threads REQUIRED")
+         list(APPEND WOLFSSL_DEFINITIONS "-DHAVE_PTHREAD")
+     endif()
+ else()
+@@ -5026,109 +5019,31 @@ list(JOIN HEADER_EXCLUDE "|" EXCLUDED_HEADERS_REGEX)
  string(PREPEND EXCLUDED_HEADERS_REGEX "(")
  string(APPEND  EXCLUDED_HEADERS_REGEX ")")
  

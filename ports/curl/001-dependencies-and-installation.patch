@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index c0d5724ec4..b7175ec6f3 100644
+index c0d5724..77abc34 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -22,7 +22,7 @@
@@ -236,16 +236,7 @@ index c0d5724ec4..b7175ec6f3 100644
  
  if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")  # MSVC but exclude clang-cl
    set_property(DIRECTORY APPEND PROPERTY COMPILE_OPTIONS "-MP")  # Parallel compilation
-@@ -1921,8 +1903,6 @@ function(curl_transform_makefile_inc _input_file _output_file)
-   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_input_file}")
- endfunction()
- 
--include(GNUInstallDirs)
--
- set(_install_cmake_dir "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}")
- set(TARGETS_EXPORT_NAME "${PROJECT_NAME}Targets")
- set(_project_config "${PROJECT_BINARY_DIR}/${PROJECT_NAME}Config.cmake")
-@@ -2473,6 +2453,18 @@ if(NOT CURL_DISABLE_INSTALL)
+@@ -2473,6 +2455,41 @@ if(NOT CURL_DISABLE_INSTALL)
    include(CPack)
  endif()
  
@@ -254,18 +245,41 @@ index c0d5724ec4..b7175ec6f3 100644
 +file(GLOB public_headers "${CMAKE_CURRENT_SOURCE_DIR}/include/curl/*.h")
 +set_target_properties(${PROJECT_NAME_LOWER} PROPERTIES PUBLIC_HEADER "${public_headers}")
 +
-+set(PROJECT_INCLUDES_NAME_FOR_PACKAGE "${PROJECT_NAME_LOWER}")
++# the package is called `curl`, while the project stays `CURL` for the rest of the build
++set(PROJECT_NAME_FOR_PACKAGE "${PROJECT_NAME_LOWER}")
 +set(PROJECT_NAMESPACE_FOR_PACKAGE "${PROJECT_NAME_LOWER}")
-+set(CURL_PROJECT_NAME_BACKUP ${PROJECT_NAME})
-+set(PROJECT_NAME ${PROJECT_NAME_LOWER})
++
++# the packages that the installed config has to find; upstream's config looks for more
++# (idn2, ssh, ssh2 and so on), which the port has no features for
++if(HAVE_THREADS_POSIX OR HAVE_THREADS_POSIX_BORINGSSL)
++    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "Threads")
++endif()
++if(CURL_BROTLI)
++    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "brotli CONFIG REQUIRED")
++endif()
++if(USE_NGHTTP2)
++    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "nghttp2 CONFIG REQUIRED")
++endif()
++if(CURL_USE_OPENSSL)
++    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "OpenSSL CONFIG REQUIRED")
++endif()
++if(CURL_USE_WOLFSSL)
++    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "wolfssl CONFIG REQUIRED")
++endif()
++if(CURL_ZLIB)
++    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "zlib CONFIG REQUIRED")
++endif()
++if(CURL_ZSTD)
++    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "zstd CONFIG REQUIRED")
++endif()
++
 +include("${CMAKE_CURRENT_SOURCE_DIR}/Installing.cmake")
-+set(PROJECT_NAME ${CURL_PROJECT_NAME_BACKUP})
 +
  # Save build info for test runner to pick up and log
  set(_cmake_sysroot "")
  if(CMAKE_OSX_SYSROOT)
 diff --git a/lib/CMakeLists.txt b/lib/CMakeLists.txt
-index c202a6c6d7..a29684b861 100644
+index c202a6c..a29684b 100644
 --- a/lib/CMakeLists.txt
 +++ b/lib/CMakeLists.txt
 @@ -59,32 +59,6 @@ if(CURL_BUILD_TESTING)
@@ -330,7 +344,7 @@ index c202a6c6d7..a29684b861 100644
  if(CURL_ENABLE_EXPORT_TARGET)
    if(NOT CURL_DISABLE_INSTALL AND BUILD_STATIC_LIBS)
 diff --git a/lib/content_encoding.c b/lib/content_encoding.c
-index 0feecceedc..1c809b3a1e 100644
+index 0feecce..1c809b3 100644
 --- a/lib/content_encoding.c
 +++ b/lib/content_encoding.c
 @@ -27,7 +27,7 @@
@@ -352,7 +366,7 @@ index 0feecceedc..1c809b3a1e 100644
  
  #include "connect.h"
 diff --git a/lib/version.c b/lib/version.c
-index ec796e87ba..890e72ed85 100644
+index ec796e8..890e72e 100644
 --- a/lib/version.c
 +++ b/lib/version.c
 @@ -47,7 +47,7 @@
@@ -374,7 +388,7 @@ index ec796e87ba..890e72ed85 100644
  
  #ifdef USE_GSASL
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 1f76839009..42791bcf42 100644
+index 1f76839..42791bc 100644
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
 @@ -99,6 +99,7 @@ set_property(DIRECTORY APPEND PROPERTY INCLUDE_DIRECTORIES
@@ -404,7 +418,7 @@ index 1f76839009..42791bcf42 100644
 +    DESTINATION ${CMAKE_INSTALL_BINDIR}
 +)
 diff --git a/src/mkhelp.pl b/src/mkhelp.pl
-index 013ddc51c8..51e3705de0 100755
+index 013ddc5..51e3705 100755
 --- a/src/mkhelp.pl
 +++ b/src/mkhelp.pl
 @@ -77,7 +77,7 @@ if($c)

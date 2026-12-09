@@ -1,21 +1,25 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 9a28899..3153290 100644
+index 9a28899..9b1bcf3 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -46,32 +46,10 @@ project( E57Format
+@@ -44,34 +44,14 @@ project( E57Format
+ 	    3.1.1
+ )
  
- string( TOUPPER ${PROJECT_NAME} PROJECT_NAME_UPPERCASE )
+-string( TOUPPER ${PROJECT_NAME} PROJECT_NAME_UPPERCASE )
++include(GNUInstallDirs)
  
 -# Creates a build tag which is used in the REVISION_ID
 -#	e.g. "x86_64-darwin-AppleClang140"
 -include( Tags )
-+#set(CMAKE_CXX_STANDARD 11)
++string( TOUPPER ${PROJECT_NAME} PROJECT_NAME_UPPERCASE )
  
 -# Check if we are building ourself or being included and use this to set some defaults
 -if ( ${PROJECT_NAME} STREQUAL ${CMAKE_PROJECT_NAME} )
 -    set( E57_BUILDING_SELF ON )
 -endif()
--
++#set(CMAKE_CXX_STANDARD 11)
+ 
 -# propose a default installation directory
 -if ( E57_BUILDING_SELF )
 -    if( CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT )
@@ -38,7 +42,7 @@ index 9a28899..3153290 100644
  
  option( E57_BUILD_SHARED
  	"Compile E57Format as a shared library"
-@@ -114,17 +92,46 @@ option( E57_RELEASE_LTO "Compile release library with link-time optimization" ON
+@@ -114,17 +94,50 @@ option( E57_RELEASE_LTO "Compile release library with link-time optimization" ON
  set( REVISION_ID "${PROJECT_NAME}-${PROJECT_VERSION}-${${PROJECT_NAME}_BUILD_TAG}" )
  message( STATUS "[${PROJECT_NAME}] Revision ID: ${REVISION_ID}" )
  
@@ -55,6 +59,8 @@ index 9a28899..3153290 100644
 +
 +if(XML_LIBRARY STREQUAL "RapidXml")
 +    find_package(rapidxml CONFIG REQUIRED)
++    # the installed config has to find it too
++    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "rapidxml CONFIG REQUIRED")
 +    target_link_libraries(${PROJECT_NAME}
 +        PRIVATE
 +            rapidxml
@@ -64,6 +70,8 @@ index 9a28899..3153290 100644
 +    find_package(Threads REQUIRED)
 +
 +    find_package(XercesC CONFIG REQUIRED)
++    # the installed config has to find it too
++    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "XercesC CONFIG REQUIRED")
 +    target_compile_definitions(${PROJECT_NAME} PRIVATE XERCESC)
 +
 +    if(WIN32)
@@ -89,7 +97,7 @@ index 9a28899..3153290 100644
  
  # Main sources and includes
  add_subdirectory( extern/CRCpp )
-@@ -144,7 +151,7 @@ set_target_properties( E57Format
+@@ -144,7 +157,7 @@ set_target_properties( E57Format
  if( NOT DEFINED CMAKE_DEBUG_POSTFIX )
  	set_target_properties( E57Format
  		PROPERTIES
@@ -98,7 +106,7 @@ index 9a28899..3153290 100644
  	)
  endif()
  
-@@ -180,30 +187,20 @@ target_compile_definitions( E57Format
+@@ -180,30 +193,20 @@ target_compile_definitions( E57Format
          $<$<BOOL:${E57_WRITE_CRAZY_PACKET_MODE}>:E57_WRITE_CRAZY_PACKET_MODE>
  )
  
@@ -140,7 +148,7 @@ index 9a28899..3153290 100644
  
  # ccache
  # Turns on ccache if found
-@@ -226,17 +223,15 @@ if ( E57_BUILD_TEST )
+@@ -226,17 +229,15 @@ if ( E57_BUILD_TEST )
      add_subdirectory( test )
  endif()
  

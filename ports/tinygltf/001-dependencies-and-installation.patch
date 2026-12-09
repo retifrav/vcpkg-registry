@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 3f3dcc3..18ba7c4 100644
+index 3f3dcc3..bed3c12 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -1,6 +1,8 @@
@@ -13,7 +13,7 @@ index 3f3dcc3..18ba7c4 100644
  
  include(GNUInstallDirs)
  include(CMakePackageConfigHelpers)
-@@ -59,21 +61,20 @@ else (TINYGLTF_HEADER_ONLY)
+@@ -59,21 +61,26 @@ else (TINYGLTF_HEADER_ONLY)
            )
  endif (TINYGLTF_HEADER_ONLY)
  
@@ -26,6 +26,12 @@ index 3f3dcc3..18ba7c4 100644
 +find_package(cpp-base64 CONFIG REQUIRED)
 +find_package(nlohmann_json CONFIG REQUIRED)
 +find_package(stb CONFIG REQUIRED)
++# the installed config has to find them too
++list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE
++    "cpp-base64 CONFIG REQUIRED"
++    "nlohmann_json CONFIG REQUIRED"
++    "stb CONFIG REQUIRED"
++)
 +target_link_libraries(${PROJECT_NAME}
 +    PRIVATE
 +        cpp-base64

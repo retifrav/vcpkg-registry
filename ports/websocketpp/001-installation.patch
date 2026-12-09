@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 4f93e24..1e2ff7d 100644
+index 4f93e24..028526a 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -1,8 +1,4 @@
@@ -12,7 +12,7 @@ index 4f93e24..1e2ff7d 100644
  
  ############ Paths
  
-@@ -12,271 +8,79 @@ set (WEBSOCKETPP_BUILD_ROOT ${CMAKE_CURRENT_BINARY_DIR})
+@@ -12,271 +8,83 @@ set (WEBSOCKETPP_BUILD_ROOT ${CMAKE_CURRENT_BINARY_DIR})
  set (WEBSOCKETPP_BIN ${WEBSOCKETPP_BUILD_ROOT}/bin)
  set (WEBSOCKETPP_LIB ${WEBSOCKETPP_BUILD_ROOT}/lib)
  
@@ -34,17 +34,15 @@ index 4f93e24..1e2ff7d 100644
 -if(POLICY CMP0048)
 -  cmake_policy(GET CMP0048 _version_policy)
 -endif()
-+project (websocketpp VERSION ${WEBSOCKETPP_VERSION})
- 
+-
 -if(_version_allowed STREQUAL NEW)
 -  project (websocketpp VERSION ${WEBSOCKETPP_VERSION})
 -else()
 -  project (websocketpp)
 -endif()
-+option(WEBSOCKETPP_USING_ASIO_STANDALONE "Using a standalone package of Asio" YES)
- 
- set_property(GLOBAL PROPERTY USE_FOLDERS ON)
- 
+-
+-set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+-
 -set(INSTALL_INCLUDE_DIR include CACHE PATH "Installation directory for header files")
 -if (WIN32 AND NOT CYGWIN)
 -  set (DEF_INSTALL_CMAKE_DIR cmake)
@@ -52,7 +50,8 @@ index 4f93e24..1e2ff7d 100644
 -  set (DEF_INSTALL_CMAKE_DIR lib/cmake/websocketpp)
 -endif ()
 -set (INSTALL_CMAKE_DIR ${DEF_INSTALL_CMAKE_DIR} CACHE PATH "Installation directory for CMake files")
--
++project (websocketpp VERSION ${WEBSOCKETPP_VERSION})
+ 
 -# Make relative paths absolute (needed later on)
 -foreach (p INCLUDE CMAKE)
 -  set (var INSTALL_${p}_DIR)
@@ -60,16 +59,19 @@ index 4f93e24..1e2ff7d 100644
 -    set (${var} "${CMAKE_INSTALL_PREFIX}/${${var}}")
 -  endif ()
 -endforeach ()
--
++include(GNUInstallDirs)
+ 
 -# Set CMake library search policy
 -if (COMMAND cmake_policy)
 -    cmake_policy (SET CMP0003 NEW)
 -    cmake_policy (SET CMP0005 NEW)
 -endif ()
--
++option(WEBSOCKETPP_USING_ASIO_STANDALONE "Using a standalone package of Asio" YES)
+ 
 -# Disable unnecessary build types
 -set (CMAKE_CONFIGURATION_TYPES "Release;RelWithDebInfo;Debug" CACHE STRING "Configurations" FORCE)
--
++set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+ 
 -# Include our cmake macros
 -set (CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 +list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
@@ -172,15 +174,15 @@ index 4f93e24..1e2ff7d 100644
 -
 -    if (BUILD_EXAMPLES)
 -        list (APPEND WEBSOCKETPP_BOOST_LIBS random)
+-    endif()
+-
+-    if (BUILD_TESTS)
+-        list (APPEND WEBSOCKETPP_BOOST_LIBS unit_test_framework)
 +set(REQUIRED_CPP_STANDARD 11 CACHE STRING "Required C++ standard")
 +if(DEFINED CMAKE_CXX_STANDARD)
 +    if(CMAKE_CXX_STANDARD LESS ${REQUIRED_CPP_STANDARD})
 +        message(FATAL_ERROR "This project requires at least C++${REQUIRED_CPP_STANDARD}")
      endif()
--
--    if (BUILD_TESTS)
--        list (APPEND WEBSOCKETPP_BOOST_LIBS unit_test_framework)
--    endif()
 -
 -    ############ Dependencies
 -
@@ -306,6 +308,8 @@ index 4f93e24..1e2ff7d 100644
 -print_used_build_config()
 +if(WEBSOCKETPP_USING_ASIO_STANDALONE)
 +    find_package(asio CONFIG REQUIRED)
++    # the installed config has to find it too
++    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "asio CONFIG REQUIRED")
 +    target_link_libraries(${PROJECT_NAME} INTERFACE asio::asio)
 +    target_compile_definitions(${PROJECT_NAME} INTERFACE ASIO_STANDALONE)
 +endif()

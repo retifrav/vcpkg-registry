@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index d3418b4..7d68adf 100644
+index d3418b4..b0636a5 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -85,7 +85,7 @@ file(STRINGS httplib.h _raw_version_string REGEX "CPPHTTPLIB_VERSION \"([0-9]+\\
@@ -76,16 +76,13 @@ index d3418b4..7d68adf 100644
  		$<$<BOOL:${HTTPLIB_IS_USING_OPENSSL}>:OpenSSL::SSL>
  		$<$<BOOL:${HTTPLIB_IS_USING_OPENSSL}>:OpenSSL::Crypto>
  		$<$<BOOL:${HTTPLIB_IS_USING_WOLFSSL}>:wolfssl::wolfssl>
-@@ -411,73 +404,14 @@ target_compile_definitions(${PROJECT_NAME} ${_INTERFACE_OR_PUBLIC}
+@@ -411,72 +404,27 @@ target_compile_definitions(${PROJECT_NAME} ${_INTERFACE_OR_PUBLIC}
  	$<$<BOOL:${HTTPLIB_IS_USING_NON_BLOCKING_GETADDRINFO}>:CPPHTTPLIB_USE_NON_BLOCKING_GETADDRINFO>
  )
  
 -# CMake configuration files installation directory
 -set(_TARGET_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}")
-+# upstream installation is replaced with the common Installing.cmake, which is copied here by the port
-+set(PROJECT_NAMESPACE_FOR_PACKAGE "${PROJECT_NAME}")
-+include("${CMAKE_CURRENT_SOURCE_DIR}/Installing.cmake")
- 
+-
 -include(CMakePackageConfigHelpers)
 -
 -# Configures the meta-file httplibConfig.cmake.in to replace variables with paths/values/etc.
@@ -94,10 +91,8 @@ index d3418b4..7d68adf 100644
 -	INSTALL_DESTINATION "${_TARGET_INSTALL_CMAKEDIR}"
 -	# Passes the includedir install path
 -	PATH_VARS CMAKE_INSTALL_FULL_INCLUDEDIR
-+install(FILES "${_httplib_build_includedir}/httplib.h"
-+	DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/${PROJECT_NAME}"
- )
- 
+-)
+-
 -if(HTTPLIB_COMPILE)
 -	write_basic_package_version_file("${PROJECT_NAME}ConfigVersion.cmake"
 -		# Example: if you find_package(httplib 0.5.4)
@@ -113,7 +108,13 @@ index d3418b4..7d68adf 100644
 -		# Mildly useful for end-users :)
 -		ARCH_INDEPENDENT
 -	)
--endif()
++# upstream installation is replaced with the common Installing.cmake, which is copied here by the port
++set(PROJECT_NAMESPACE_FOR_PACKAGE "${PROJECT_NAME}")
++# the packages that the installed config has to find
++list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "Threads")
++if(HTTPLIB_IS_USING_BROTLI)
++	list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "brotli CONFIG REQUIRED")
+ endif()
 -
 -if(HTTPLIB_INSTALL)
 -	# Creates the export httplibTargets.cmake
@@ -150,11 +151,23 @@ index d3418b4..7d68adf 100644
 -	install(FILES "LICENSE" DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/${PROJECT_NAME}")
 -
 -	include(CPack)
--endif()
--
++if(HTTPLIB_IS_USING_OPENSSL)
++	list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "OpenSSL CONFIG REQUIRED")
++endif()
++if(HTTPLIB_IS_USING_ZLIB)
++	list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "zlib CONFIG REQUIRED")
+ endif()
++if(HTTPLIB_IS_USING_ZSTD)
++	list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "zstd CONFIG REQUIRED")
++endif()
++include("${CMAKE_CURRENT_SOURCE_DIR}/Installing.cmake")
++
++install(FILES "${_httplib_build_includedir}/httplib.h"
++	DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/${PROJECT_NAME}"
++)
+ 
  if(HTTPLIB_BUILD_MODULES AND NOT HTTPLIB_COMPILE)
  	message(FATAL_ERROR "HTTPLIB_BUILD_MODULES requires HTTPLIB_COMPILE to be ON.")
- endif()
 diff --git a/httplib.h b/httplib.h
 index fea7405..18c62e5 100644
 --- a/httplib.h

@@ -6,6 +6,8 @@ project("dearimgui"
     VERSION "${DEARIMGUI_VERSION}"
 )
 
+include(GNUInstallDirs)
+
 # renderer backends
 option(BACKEND_METAL   "Metal graphics backend"     0)
 option(BACKEND_OPENGL2 "OpenGL 2 graphics backend"  0)
@@ -54,8 +56,9 @@ set(public_headers
 # (the only source that includes them) gets the `stb` port's headers instead (through the macros
 # that upstream provides for that). Their implementations are compiled into the library as static
 # functions (`STBRP_STATIC`, `STBTT_STATIC`), so no public header needs stb. Static library still
-# exports it as `$<LINK_ONLY:stb::stb>`, so `Config.cmake.in` finds it too (as in `tinygltf` port)
+# exports it as `$<LINK_ONLY:stb::stb>`, so the installed config finds it too (as in `tinygltf` port)
 find_package(stb CONFIG REQUIRED)
+list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "stb CONFIG REQUIRED")
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
         stb::stb
@@ -72,13 +75,15 @@ if(BACKEND_OPENGL2 OR BACKEND_OPENGL3)
     endif()
     find_package(OpenGL REQUIRED)
     cmake_policy(POP)
+    # the installed config has to find it too
+    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "OpenGL")
 
     #message(STATUS "OPENGL_FOUND: ${OPENGL_FOUND}")
     #message(STATUS "OPENGL_INCLUDE_DIR: ${OPENGL_INCLUDE_DIR}")
 
     # using imported target instead of library paths, because `${OPENGL_LIBRARIES}` expands
     # to local paths on the build host. Consumers resolve it themselves via `find_dependency()`
-    # in `Config.cmake.in`. With GLVND it links both `OpenGL::OpenGL` and `OpenGL::GLX`,
+    # in the installed config. With GLVND it links both `OpenGL::OpenGL` and `OpenGL::GLX`,
     # and unlike `${OPENGL_LIBRARIES}` it does not bring GLU, which Dear ImGui does not need.
     # The target also carries `${OPENGL_INCLUDE_DIR}`, so that does not need to be added separately.
     # The linking scope is `PRIVATE`, because no public header includes GL headers and only
@@ -113,9 +118,11 @@ if(BACKEND_VULKAN)
     # and besides that loader does not seem to be a trivial thing, so probably better
     # to rely on system packages
     find_package(Vulkan REQUIRED)
+    # the installed config has to find it too
+    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "Vulkan")
     # using imported target instead of library paths, because `${Vulkan_LIBRARIES}` expands
     # to local paths on the build host. Consumers resolve it themselves via `find_dependency()`
-    # in `Config.cmake.in`. It is `PUBLIC`, because the public `imgui_impl_vulkan.h` includes
+    # in the installed config. It is `PUBLIC`, because the public `imgui_impl_vulkan.h` includes
     # `vulkan/vulkan.h` and uses Vulkan types in its API, so consumers need its include
     # directories too (which the target carries)
     target_link_libraries(${PROJECT_NAME}
@@ -171,6 +178,8 @@ if(PLATFORM_GLFW)
     )
 
     find_package(glfw3 CONFIG REQUIRED)
+    # the installed config has to find it too
+    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "glfw3 CONFIG REQUIRED")
     target_link_libraries(${PROJECT_NAME} PUBLIC glfw)
 endif()
 

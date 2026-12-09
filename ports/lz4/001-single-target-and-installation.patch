@@ -1,5 +1,5 @@
 diff --git a/build/cmake/CMakeLists.txt b/build/cmake/CMakeLists.txt
-index 3cf7d2c..a48e3b2 100644
+index 3cf7d2c..fa372c3 100644
 --- a/build/cmake/CMakeLists.txt
 +++ b/build/cmake/CMakeLists.txt
 @@ -8,9 +8,7 @@
@@ -41,7 +41,7 @@ index 3cf7d2c..a48e3b2 100644
  
  #-----------------------------------------------------------------------------
  # SOURCE FILES & DIRECTORIES - Path setup and source file collection
-@@ -138,43 +131,31 @@ option(LZ4_POSITION_INDEPENDENT_LIB "Use position independent code for static li
+@@ -138,43 +131,32 @@ option(LZ4_POSITION_INDEPENDENT_LIB "Use position independent code for static li
  #-----------------------------------------------------------------------------
  # liblz4
  include(GNUInstallDirs)
@@ -55,7 +55,8 @@ index 3cf7d2c..a48e3b2 100644
 +# and its binaries are named the same for static and shared variants.
 +add_library(${PROJECT_NAME} ${LZ4_SOURCES})
 +target_include_directories(${PROJECT_NAME}
-+  PUBLIC $<BUILD_INTERFACE:${LZ4_LIB_SOURCE_DIR}>)
++  PUBLIC $<BUILD_INTERFACE:${LZ4_LIB_SOURCE_DIR}>
++  INTERFACE $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 +set_target_properties(${PROJECT_NAME} PROPERTIES
 +  OUTPUT_NAME lz4
 +  DEBUG_POSTFIX d
@@ -103,7 +104,7 @@ index 3cf7d2c..a48e3b2 100644
  endif(BUILD_SHARED_LIBS)
  
  #-----------------------------------------------------------------------------
-@@ -207,29 +188,32 @@ endif()
+@@ -207,29 +189,32 @@ endif()
  # NAMESPACE CONFIGURATION - xxHash namespace settings
  #-----------------------------------------------------------------------------
  # xxhash namespace
@@ -131,7 +132,8 @@ index 3cf7d2c..a48e3b2 100644
 +if(NOT BUILD_SHARED_LIBS AND LZ4_STATIC_MULTITHREAD)
 +  list(APPEND LZ4_LIB_MT_TARGETS ${PROJECT_NAME})
  endif()
- set(LZ4_STATIC_NEEDS_THREADS OFF)   # used by lz4Config.cmake and liblz4.pc
+-set(LZ4_STATIC_NEEDS_THREADS OFF)   # used by lz4Config.cmake and liblz4.pc
++set(LZ4_STATIC_NEEDS_THREADS OFF)   # used by the installed config and liblz4.pc
  if(LZ4_LIB_MT_TARGETS)
 +  if(EMSCRIPTEN)
 +    # Emscripten has the pthread functions also without -pthread, but then no thread can be started,
@@ -147,7 +149,7 @@ index 3cf7d2c..a48e3b2 100644
    else()
      set(THREADS_PREFER_PTHREAD_FLAG ON)
      find_package(Threads)
-@@ -238,7 +222,7 @@ if(LZ4_LIB_MT_TARGETS)
+@@ -238,7 +223,7 @@ if(LZ4_LIB_MT_TARGETS)
        foreach(target ${LZ4_LIB_MT_TARGETS})
          target_link_libraries(${target} PRIVATE Threads::Threads)
        endforeach()
@@ -156,7 +158,7 @@ index 3cf7d2c..a48e3b2 100644
          set(LZ4_STATIC_NEEDS_THREADS ON)
        endif()
      else()
-@@ -349,106 +333,9 @@ endif()
+@@ -349,106 +334,13 @@ endif()
  
  
  #-----------------------------------------------------------------------------
@@ -238,6 +240,10 @@ index 3cf7d2c..a48e3b2 100644
 -    endforeach()
 -  endif(UNIX AND LZ4_BUILD_CLI)
 +  set(PROJECT_NAMESPACE_FOR_PACKAGE "lz4")
++  # static library with multithreading, where that takes pthread
++  if(LZ4_STATIC_NEEDS_THREADS)
++    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "Threads REQUIRED")
++  endif()
 +  include("${CMAKE_CURRENT_SOURCE_DIR}/Installing.cmake")
  endif(NOT LZ4_BUNDLED_MODE)
 -

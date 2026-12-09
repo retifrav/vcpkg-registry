@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 32506cdd..4de45451 100644
+index 32506cd..7549ab2 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -77,7 +77,7 @@
@@ -82,7 +82,16 @@ index 32506cdd..4de45451 100644
      src/liblzma/api
      src/liblzma/common
      src/liblzma/check
-@@ -688,7 +693,7 @@ if(XZ_THREADS)
+@@ -665,6 +670,8 @@ if(XZ_THREADS)
+     # for Windows threading.
+     set(THREADS_PREFER_PTHREAD_FLAG TRUE)
+     find_package(Threads REQUIRED)
++    # the installed config has to find it too
++    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "Threads REQUIRED")
+ 
+     # If both Windows and posix threading are available, prefer Windows.
+     # Note that on Cygwin, CMAKE_USE_WIN32_THREADS_INIT is false.
+@@ -688,7 +695,7 @@ if(XZ_THREADS)
              # liblzma-config.cmake later.
              set(USE_POSIX_THREADS ON)
  
@@ -91,7 +100,7 @@ index 32506cdd..4de45451 100644
              add_compile_definitions(MYTHREAD_POSIX)
  
              # Make the thread libs available in later checks. In practice
-@@ -711,7 +716,7 @@ if(XZ_THREADS)
+@@ -711,7 +718,7 @@ if(XZ_THREADS)
          message(SEND_ERROR "No supported threading library found")
      endif()
  
@@ -100,7 +109,7 @@ index 32506cdd..4de45451 100644
          src/common/tuklib_cpucores.c
          src/common/tuklib_cpucores.h
          src/liblzma/common/hardware_cputhreads.c
-@@ -749,17 +754,17 @@ foreach(CHECK IN LISTS XZ_CHECKS)
+@@ -749,17 +756,17 @@ foreach(CHECK IN LISTS XZ_CHECKS)
  endforeach()
  
  if(XZ_SMALL)
@@ -122,7 +131,7 @@ index 32506cdd..4de45451 100644
      endif()
  endif()
  
-@@ -767,16 +772,16 @@ if("crc64" IN_LIST XZ_CHECKS)
+@@ -767,16 +774,16 @@ if("crc64" IN_LIST XZ_CHECKS)
      add_compile_definitions("HAVE_CHECK_CRC64")
  
      if(XZ_SMALL)
@@ -142,7 +151,7 @@ index 32506cdd..4de45451 100644
              # Adding #define HAVE_CRC_X86_ASM was already handled in
              # the CRC32 case a few lines above. CRC32 is always built.
          endif()
-@@ -820,7 +825,7 @@ if("sha256" IN_LIST XZ_CHECKS)
+@@ -820,7 +827,7 @@ if("sha256" IN_LIST XZ_CHECKS)
              string(REGEX REPLACE "[/.]" "_" HAVE_X "${HAVE_X}")
              check_include_file("${X}" "${HAVE_X}")
              if(${HAVE_X})
@@ -151,7 +160,7 @@ index 32506cdd..4de45451 100644
                  set(SHA256_HEADER "${X}")
                  break()
              endif()
-@@ -846,7 +851,7 @@ if("sha256" IN_LIST XZ_CHECKS)
+@@ -846,7 +853,7 @@ if("sha256" IN_LIST XZ_CHECKS)
                          }")
                  check_c_source_compiles("${SOURCE}" "${HAVE_X}")
                  if(${HAVE_X})
@@ -160,7 +169,7 @@ index 32506cdd..4de45451 100644
                      set(SHA256_TYPE "${X}")
                      break()
                  endif()
-@@ -873,7 +878,7 @@ if("sha256" IN_LIST XZ_CHECKS)
+@@ -873,7 +880,7 @@ if("sha256" IN_LIST XZ_CHECKS)
  
                      check_c_source_compiles("${SOURCE}" "${HAVE_X}")
                      if(${HAVE_X})
@@ -169,7 +178,7 @@ index 32506cdd..4de45451 100644
                          set(USE_INTERNAL_SHA256 OFF)
                          break()
                      else()
-@@ -884,9 +889,9 @@ if("sha256" IN_LIST XZ_CHECKS)
+@@ -884,9 +891,9 @@ if("sha256" IN_LIST XZ_CHECKS)
                          list(POP_FRONT CMAKE_REQUIRED_LIBRARIES)
                          if(${HAVE_X}_LIBMD)
                              # NOTE: Just "${HAVE_X}", not "${HAVE_X}_LIBMD":
@@ -181,7 +190,7 @@ index 32506cdd..4de45451 100644
                              set(LIBS "-lmd ${LIBS}") # For liblzma.pc
                              set(USE_INTERNAL_SHA256 OFF)
                              break()
-@@ -898,7 +903,7 @@ if("sha256" IN_LIST XZ_CHECKS)
+@@ -898,7 +905,7 @@ if("sha256" IN_LIST XZ_CHECKS)
      endif()
  
      if(USE_INTERNAL_SHA256)
@@ -190,7 +199,7 @@ index 32506cdd..4de45451 100644
      endif()
  endif()
  
-@@ -982,7 +987,7 @@ endforeach()
+@@ -982,7 +989,7 @@ endforeach()
  if(HAVE_ENCODERS)
      add_compile_definitions(HAVE_ENCODERS)
  
@@ -199,7 +208,7 @@ index 32506cdd..4de45451 100644
          src/liblzma/common/alone_encoder.c
          src/liblzma/common/block_buffer_encoder.c
          src/liblzma/common/block_buffer_encoder.h
-@@ -1005,20 +1010,20 @@ if(HAVE_ENCODERS)
+@@ -1005,20 +1012,20 @@ if(HAVE_ENCODERS)
      )
  
      if(XZ_THREADS)
@@ -223,7 +232,7 @@ index 32506cdd..4de45451 100644
              src/liblzma/lzma/lzma_encoder.c
              src/liblzma/lzma/lzma_encoder.h
              src/liblzma/lzma/lzma_encoder_optimum_fast.c
-@@ -1036,12 +1041,12 @@ if(HAVE_ENCODERS)
+@@ -1036,12 +1043,12 @@ if(HAVE_ENCODERS)
          )
  
          if(NOT XZ_SMALL)
@@ -238,7 +247,7 @@ index 32506cdd..4de45451 100644
              src/liblzma/lzma/lzma2_encoder.c
              src/liblzma/lzma/lzma2_encoder.h
          )
-@@ -1049,7 +1054,7 @@ if(HAVE_ENCODERS)
+@@ -1049,7 +1056,7 @@ if(HAVE_ENCODERS)
  
      if("delta" IN_LIST XZ_ENCODERS)
          set(HAVE_DELTA_CODER ON)
@@ -247,7 +256,7 @@ index 32506cdd..4de45451 100644
              src/liblzma/delta/delta_encoder.c
              src/liblzma/delta/delta_encoder.h
          )
-@@ -1084,7 +1089,7 @@ endforeach()
+@@ -1084,7 +1091,7 @@ endforeach()
  if(HAVE_DECODERS)
      add_compile_definitions(HAVE_DECODERS)
  
@@ -256,7 +265,7 @@ index 32506cdd..4de45451 100644
          src/liblzma/common/alone_decoder.c
          src/liblzma/common/alone_decoder.h
          src/liblzma/common/auto_decoder.c
-@@ -1109,20 +1114,20 @@ if(HAVE_DECODERS)
+@@ -1109,20 +1116,20 @@ if(HAVE_DECODERS)
      )
  
      if(XZ_THREADS)
@@ -280,7 +289,7 @@ index 32506cdd..4de45451 100644
              src/liblzma/lzma/lzma_decoder.c
              src/liblzma/lzma/lzma_decoder.h
              src/liblzma/rangecoder/range_decoder.h
-@@ -1132,7 +1137,7 @@ if(HAVE_DECODERS)
+@@ -1132,7 +1139,7 @@ if(HAVE_DECODERS)
      endif()
  
      if("lzma2" IN_LIST XZ_DECODERS)
@@ -289,7 +298,7 @@ index 32506cdd..4de45451 100644
              src/liblzma/lzma/lzma2_decoder.c
              src/liblzma/lzma/lzma2_decoder.h
          )
-@@ -1140,7 +1145,7 @@ if(HAVE_DECODERS)
+@@ -1140,7 +1147,7 @@ if(HAVE_DECODERS)
  
      if("delta" IN_LIST XZ_DECODERS)
          set(HAVE_DELTA_CODER ON)
@@ -298,7 +307,7 @@ index 32506cdd..4de45451 100644
              src/liblzma/delta/delta_decoder.c
              src/liblzma/delta/delta_decoder.h
          )
-@@ -1150,7 +1155,7 @@ endif()
+@@ -1150,7 +1157,7 @@ endif()
  # Some sources must appear if the filter is configured as either
  # an encoder or decoder.
  if("lzma1" IN_LIST XZ_ENCODERS OR "lzma1" IN_LIST XZ_DECODERS)
@@ -307,7 +316,7 @@ index 32506cdd..4de45451 100644
          src/liblzma/rangecoder/range_common.h
          src/liblzma/lzma/lzma_encoder_presets.c
          src/liblzma/lzma/lzma_common.h
-@@ -1158,7 +1163,7 @@ if("lzma1" IN_LIST XZ_ENCODERS OR "lzma1" IN_LIST XZ_DECODERS)
+@@ -1158,7 +1165,7 @@ if("lzma1" IN_LIST XZ_ENCODERS OR "lzma1" IN_LIST XZ_DECODERS)
  endif()
  
  if(HAVE_DELTA_CODER)
@@ -316,7 +325,7 @@ index 32506cdd..4de45451 100644
          src/liblzma/delta/delta_common.c
          src/liblzma/delta/delta_common.h
          src/liblzma/delta/delta_private.h
-@@ -1166,7 +1171,7 @@ if(HAVE_DELTA_CODER)
+@@ -1166,7 +1173,7 @@ if(HAVE_DELTA_CODER)
  endif()
  
  if(SIMPLE_ENCODERS OR SIMPLE_DECODERS)
@@ -325,7 +334,7 @@ index 32506cdd..4de45451 100644
          src/liblzma/simple/simple_coder.c
          src/liblzma/simple/simple_coder.h
          src/liblzma/simple/simple_private.h
-@@ -1175,7 +1180,7 @@ endif()
+@@ -1175,7 +1182,7 @@ endif()
  
  foreach(SIMPLE_CODER IN LISTS SIMPLE_FILTERS)
      if(SIMPLE_CODER IN_LIST XZ_ENCODERS OR SIMPLE_CODER IN_LIST XZ_DECODERS)
@@ -334,7 +343,7 @@ index 32506cdd..4de45451 100644
      endif()
  endforeach()
  
-@@ -1196,7 +1201,7 @@ if(XZ_MICROLZMA_ENCODER)
+@@ -1196,7 +1203,7 @@ if(XZ_MICROLZMA_ENCODER)
                              "MicroLZMA encoder")
      endif()
  
@@ -343,7 +352,7 @@ index 32506cdd..4de45451 100644
  endif()
  
  if(XZ_MICROLZMA_DECODER)
-@@ -1205,7 +1210,7 @@ if(XZ_MICROLZMA_DECODER)
+@@ -1205,7 +1212,7 @@ if(XZ_MICROLZMA_DECODER)
                              "MicroLZMA decoder")
      endif()
  
@@ -352,7 +361,7 @@ index 32506cdd..4de45451 100644
  endif()
  
  
-@@ -1224,7 +1229,7 @@ if(XZ_LZIP_DECODER)
+@@ -1224,7 +1231,7 @@ if(XZ_LZIP_DECODER)
  
      add_compile_definitions(HAVE_LZIP_DECODER)
  
@@ -361,7 +370,7 @@ index 32506cdd..4de45451 100644
          src/liblzma/common/lzip_decoder.c
          src/liblzma/common/lzip_decoder.h
      )
-@@ -1233,9 +1238,9 @@ endif()
+@@ -1233,9 +1240,9 @@ endif()
  ###
  
  # Put the tuklib functions under the lzma_ namespace.
@@ -374,7 +383,7 @@ index 32506cdd..4de45451 100644
  
  # While liblzma can be built without tuklib_cpucores or tuklib_physmem
  # modules, the liblzma API functions lzma_cputhreads() and lzma_physmem()
-@@ -1267,7 +1272,7 @@ check_c_source_compiles("
+@@ -1267,7 +1274,7 @@ check_c_source_compiles("
      "
      HAVE_FUNC_ATTRIBUTE_CONSTRUCTOR)
  cmake_pop_check_state()
@@ -383,7 +392,7 @@ index 32506cdd..4de45451 100644
  
  # The Win95 threading lacks a thread-safe one-time initialization function.
  # The one-time initialization is needed for crc32_small.c and crc64_small.c
-@@ -1284,12 +1289,12 @@ endif()
+@@ -1284,12 +1291,12 @@ endif()
  
  # cpuid.h
  check_include_file(cpuid.h HAVE_CPUID_H)
@@ -398,7 +407,7 @@ index 32506cdd..4de45451 100644
  
      # SSE2 intrinsics:
      check_c_source_compiles("
-@@ -1302,7 +1307,7 @@ if(HAVE_IMMINTRIN_H)
+@@ -1302,7 +1309,7 @@ if(HAVE_IMMINTRIN_H)
              }
          "
          HAVE__MM_MOVEMASK_EPI8)
@@ -407,7 +416,7 @@ index 32506cdd..4de45451 100644
  
      # CLMUL intrinsic:
      option(XZ_CLMUL_CRC "Use carryless multiplication for CRC \
-@@ -1326,7 +1331,7 @@ calculation (with runtime detection) if supported by the compiler" ON)
+@@ -1326,7 +1333,7 @@ calculation (with runtime detection) if supported by the compiler" ON)
                  }
              "
              HAVE_USABLE_CLMUL)
@@ -416,7 +425,7 @@ index 32506cdd..4de45451 100644
      endif()
  endif()
  
-@@ -1356,16 +1361,16 @@ if(XZ_ARM64_CRC32)
+@@ -1356,16 +1363,16 @@ if(XZ_ARM64_CRC32)
          HAVE_ARM64_CRC32)
  
      if(HAVE_ARM64_CRC32)
@@ -436,7 +445,7 @@ index 32506cdd..4de45451 100644
  
          # sysctlbyname("hw.optional.armv8_crc32", ...) is supported on Darwin
          # (macOS, iOS, etc.). Note that sysctlbyname() is supported on FreeBSD,
-@@ -1374,7 +1379,7 @@ if(XZ_ARM64_CRC32)
+@@ -1374,7 +1381,7 @@ if(XZ_ARM64_CRC32)
          # defined(__APPLE__) before using
          # sysctlbyname("hw.optional.armv8_crc32", ...).
          check_symbol_exists(sysctlbyname sys/sysctl.h HAVE_SYSCTLBYNAME)
@@ -445,7 +454,7 @@ index 32506cdd..4de45451 100644
      endif()
  endif()
  
-@@ -1399,7 +1404,7 @@ if(XZ_LOONGARCH_CRC32)
+@@ -1399,7 +1406,7 @@ if(XZ_LOONGARCH_CRC32)
              }
          "
          HAVE_LOONGARCH_CRC32)
@@ -454,7 +463,7 @@ index 32506cdd..4de45451 100644
  endif()
  
  
-@@ -1425,23 +1430,23 @@ endif()
+@@ -1425,23 +1432,23 @@ endif()
  # 0e9f4bc00c6b26f254e74063e4026ac33b786513 in 2013.) This way we don't
  # set HAVE_VISIBILITY to 1 when visibility isn't actually supported.
  if(BUILD_SHARED_LIBS AND CMAKE_C_COMPILE_OPTIONS_VISIBILITY)
@@ -483,7 +492,7 @@ index 32506cdd..4de45451 100644
  
          if(NOT MSVC AND NOT CYGWIN)
              # Create a DEF file. The Autotools-based build creates a DEF file
-@@ -1450,25 +1455,25 @@ if(WIN32 OR CYGWIN)
+@@ -1450,25 +1457,25 @@ if(WIN32 OR CYGWIN)
              #
              # The linker puts the ordinal numbers in the DEF file
              # too so the output from the linker isn't our final file.
@@ -516,7 +525,7 @@ index 32506cdd..4de45451 100644
      endif()
  elseif(BUILD_SHARED_LIBS AND SYMBOL_VERSIONING STREQUAL "linux")
      # Note that adding link options doesn't affect static builds
-@@ -1479,18 +1484,18 @@ elseif(BUILD_SHARED_LIBS AND SYMBOL_VERSIONING STREQUAL "linux")
+@@ -1479,18 +1486,18 @@ elseif(BUILD_SHARED_LIBS AND SYMBOL_VERSIONING STREQUAL "linux")
      #
      # NOTE: Set it explicitly to 1 to make it clear that versioning is
      # done unconditionally in the C files.
@@ -540,7 +549,7 @@ index 32506cdd..4de45451 100644
          LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/liblzma/liblzma_generic.map"
      )
  endif()
-@@ -1541,44 +1546,13 @@ math(EXPR LIBLZMA_MACHO_COMPATIBILITY_VERSION
+@@ -1541,44 +1548,13 @@ math(EXPR LIBLZMA_MACHO_COMPATIBILITY_VERSION
  set(LIBLZMA_MACHO_CURRENT_VERSION
      "${LIBLZMA_MACHO_COMPATIBILITY_VERSION}.${xz_VERSION_PATCH}")
  
@@ -586,7 +595,7 @@ index 32506cdd..4de45451 100644
  # Create liblzma-config-version.cmake.
  #
  # NOTE: SameMajorVersion is correct for stable releases but it is wrong
-@@ -1641,47 +1615,6 @@ endif()
+@@ -1641,47 +1617,6 @@ endif()
  
  configure_file(src/liblzma/liblzma.pc.in liblzma.pc @ONLY)
  
@@ -634,7 +643,7 @@ index 32506cdd..4de45451 100644
  #############################################################################
  # Helper functions for installing files
  #############################################################################
-@@ -1748,7 +1681,7 @@ function(my_install_man COMPONENT SRC_FILE LINK_NAMES)
+@@ -1748,7 +1683,7 @@ function(my_install_man COMPONENT SRC_FILE LINK_NAMES)
      endif()
  endfunction()
  
@@ -643,7 +652,7 @@ index 32506cdd..4de45451 100644
  #############################################################################
  # libgnu (getopt_long)
  #############################################################################
-@@ -1959,7 +1892,7 @@ if(HAVE_DECODERS)
+@@ -1959,7 +1894,7 @@ if(HAVE_DECODERS)
              src/liblzma/api
          )
  
@@ -652,7 +661,7 @@ index 32506cdd..4de45451 100644
  
          if(WIN32 OR CYGWIN)
              # Add the Windows resource file for xzdec.exe or lzmadec.exe.
-@@ -1996,11 +1929,11 @@ if(HAVE_DECODERS)
+@@ -1996,11 +1931,11 @@ if(HAVE_DECODERS)
          # Also, if xzdec is disabled but lzmadec isn't, then the man page
          # isn't installed at all. It could be done but it's not a typical
          # situation so let's keep this simpler.
@@ -669,7 +678,7 @@ index 32506cdd..4de45451 100644
      endif()
  endif()
  
-@@ -2035,7 +1968,7 @@ if(XZ_TOOL_LZMAINFO AND HAVE_DECODERS)
+@@ -2035,7 +1970,7 @@ if(XZ_TOOL_LZMAINFO AND HAVE_DECODERS)
          src/liblzma/api
      )
  
@@ -678,7 +687,7 @@ index 32506cdd..4de45451 100644
  
      if(WIN32 OR CYGWIN)
          # Add the Windows resource file for lzmainfo.exe.
-@@ -2064,9 +1997,9 @@ if(XZ_TOOL_LZMAINFO AND HAVE_DECODERS)
+@@ -2064,9 +1999,9 @@ if(XZ_TOOL_LZMAINFO AND HAVE_DECODERS)
              RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
                      COMPONENT lzmainfo_Runtime)
  
@@ -691,7 +700,7 @@ index 32506cdd..4de45451 100644
  endif()
  
  
-@@ -2137,7 +2070,7 @@ if(XZ_TOOL_XZ)
+@@ -2137,7 +2072,7 @@ if(XZ_TOOL_XZ)
          )
      endif()
  
@@ -700,7 +709,7 @@ index 32506cdd..4de45451 100644
  
      if(USE_POSIX_THREADS)
          # src/xz/signals.c uses mythread_sigmask() which with POSIX
-@@ -2312,11 +2245,10 @@ this many MiB of RAM if xz cannot determine the amount at runtime")
+@@ -2312,11 +2247,10 @@ this many MiB of RAM if xz cannot determine the amount at runtime")
  
          # Install the man pages and (optionally) their symlinks
          # and translations.
@@ -713,7 +722,7 @@ index 32506cdd..4de45451 100644
  #############################################################################
  # Scripts
  #############################################################################
-@@ -2402,20 +2334,59 @@ xzdiff, xzgrep, xzmore, xzless, and their symlinks" ON)
+@@ -2402,20 +2336,65 @@ xzdiff, xzgrep, xzmore, xzless, and their symlinks" ON)
          my_install_symlinks(scripts_Runtime "${CMAKE_INSTALL_BINDIR}"
                              xzless "" "${XZLESS_LINKS}")
  
@@ -741,6 +750,12 @@ index 32506cdd..4de45451 100644
 +endif()
 +
 +# --- installing
++
++# upstream has that as INCLUDES DESTINATION of its install(TARGETS)
++target_include_directories(${LZMA_LIBRARY_NAME}
++    INTERFACE
++        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
++)
  
 +set(PROJECT_TARGETS_TO_INSTALL "lzma")
 +set(PROJECT_NAMESPACE_FOR_PACKAGE "xz")

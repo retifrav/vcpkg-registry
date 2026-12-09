@@ -21,7 +21,8 @@
         },
         {
             "name": "decovar-vcpkg-cmake",
-            "host": true
+            "host": true,
+            "version>=": "2026-12-09"
         }
     ],
     "features":

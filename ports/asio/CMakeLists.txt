@@ -4,6 +4,8 @@ set(ASIO_VERSION "0.0.0" CACHE STRING "Asio version")
 
 project(asio VERSION ${ASIO_VERSION})
 
+include(GNUInstallDirs)
+
 option(ASIO_COROUTINE "Enable launching coroutines with spawn() (requires Boost)" 0)
 option(ASIO_SSL "Enabled SSL support (requires OpenSSL)" 0)
 option(ASIO_REGEX "Enable using read_until() or async_read_until() overloads with regular expressions (requires Boost)" 0)
@@ -12,18 +14,22 @@ add_library(${PROJECT_NAME} INTERFACE)
 add_library("${PROJECT_NAME}::${PROJECT_NAME}" ALIAS ${PROJECT_NAME})
 
 find_package(Threads)
+# the installed config has to find it too
+list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "Threads")
 if(Threads_FOUND)
     target_link_libraries(asio INTERFACE Threads::Threads)
 endif()
 
 if(ASIO_COROUTINE)
     find_package(boost_coroutine CONFIG REQUIRED)
+    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "boost_coroutine CONFIG REQUIRED")
     target_link_libraries(${PROJECT_NAME} INTERFACE Boost::coroutine)
     #target_compile_definitions(${CMAKE_PROJECT_NAME} INTERFACE "HAS_BOOST_COROUTINE_OR_SOMETHING?")
 endif()
 
 if(ASIO_SSL)
     find_package(OpenSSL CONFIG REQUIRED)
+    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "OpenSSL CONFIG REQUIRED")
     target_link_libraries(${PROJECT_NAME}
         INTERFACE
             OpenSSL::SSL
@@ -34,6 +40,7 @@ endif()
 
 if(ASIO_REGEX)
     find_package(boost_regex CONFIG REQUIRED)
+    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "boost_regex CONFIG REQUIRED")
     target_link_libraries(${PROJECT_NAME} INTERFACE Boost::regex)
     #target_compile_definitions(${CMAKE_PROJECT_NAME} INTERFACE "HAS_BOOST_REGEX_OR_SOMETHING?")
 endif()

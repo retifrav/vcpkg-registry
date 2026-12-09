@@ -11,7 +11,7 @@ file(
     DESTINATION "${SOURCE_PATH}/build/cmake"
 )
 file(
-    COPY "${CMAKE_CURRENT_LIST_DIR}/Config.cmake.in"
+    COPY "${CURRENT_HOST_INSTALLED_DIR}/share/decovar-vcpkg-cmake/common/Config.cmake.in"
     DESTINATION "${SOURCE_PATH}/build/cmake")
 
 vcpkg_cmake_configure(

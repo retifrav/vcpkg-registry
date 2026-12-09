@@ -18,7 +18,7 @@ file(COPY
     DESTINATION "${SOURCE_PATH}"
 )
 file(COPY
-    "${CMAKE_CURRENT_LIST_DIR}/Config.cmake.in"
+    "${CURRENT_HOST_INSTALLED_DIR}/share/decovar-vcpkg-cmake/common/Config.cmake.in"
     DESTINATION "${SOURCE_PATH}"
 )
 file(COPY
@@ -30,10 +30,10 @@ vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
 
 vcpkg_cmake_install()
 
-set(INSTALLED_CMAKE_PACKAGE_NAME "SQLite.Interop")
+# the package is SQLite.Interop, and the common Installing.cmake puts the config
+# into a folder named like the package in lower case
 vcpkg_cmake_config_fixup(
-    PACKAGE_NAME "${INSTALLED_CMAKE_PACKAGE_NAME}"
-    CONFIG_PATH "share/${INSTALLED_CMAKE_PACKAGE_NAME}"
+    PACKAGE_NAME "sqlite.interop"
 )
 
 # you might want to build System.Data.SQLite too, even though it might work fine with the one installed with NuGet,

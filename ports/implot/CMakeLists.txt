@@ -6,6 +6,8 @@ project("implot"
     VERSION "${IMPLOT_VERSION}"
 )
 
+include(GNUInstallDirs)
+
 option(WITH_INTERNAL "Using internal header(s)" 0)
 
 set(REQUIRED_CPP_STANDARD 11 CACHE STRING "Required C++ standard")
@@ -62,6 +64,8 @@ target_include_directories(${PROJECT_NAME}
 # but doing so (adding `dearimgui` port feature `indices-x32`)
 # results in the application crash, while without it everything works fine
 find_package(dearimgui CONFIG REQUIRED)
+# the installed config has to find it too
+list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "dearimgui CONFIG REQUIRED")
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
         dearimgui::dearimgui

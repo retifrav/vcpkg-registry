@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index b0e1cfe6c..774de0e2c 100644
+index b0e1cfe..2876400 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -25,7 +25,7 @@ set(PNGLIB_VERSION ${PNGLIB_MAJOR}.${PNGLIB_MINOR}.${PNGLIB_REVISION})
@@ -50,7 +50,7 @@ index b0e1cfe6c..774de0e2c 100644
  
  # Maintain backwards compatibility with the deprecated option PNG_EXECUTABLES.
  option(PNG_EXECUTABLES "[Deprecated; please use PNG_TOOLS]" ON)
-@@ -124,22 +117,10 @@ else()
+@@ -124,22 +117,12 @@ else()
  endif()
  message(STATUS "Building for target architecture: ${PNG_TARGET_ARCHITECTURE}")
  
@@ -72,12 +72,14 @@ index b0e1cfe6c..774de0e2c 100644
 -set(PNG_LINK_LIBRARIES ZLIB::ZLIB)
 +find_package(zlib CONFIG REQUIRED)
 +message(STATUS "zlib version: ${zlib_VERSION}")
++# the installed config has to find it too
++list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "zlib CONFIG REQUIRED")
 +# a crutch for their crazy version definitions mechanism
 +set(ZLIB_INCLUDE_DIRS "${zlib_DIR}/../../include")
  
  # Find the math library (unless we already know it's not available or
  # not needed).
-@@ -642,111 +623,89 @@ set(png_fix_itxt_sources
+@@ -642,111 +625,89 @@ set(png_fix_itxt_sources
  # Initialize the list of libpng library targets.
  set(PNG_LIBRARY_TARGETS "")
  
@@ -225,7 +227,7 @@ index b0e1cfe6c..774de0e2c 100644
  endif()
  
  if(NOT PNG_LIBRARY_TARGETS)
-@@ -774,7 +733,7 @@ if(PNG_TESTS AND PNG_SHARED)
+@@ -774,7 +735,7 @@ if(PNG_TESTS AND PNG_SHARED)
  
    add_executable(pngtest ${pngtest_sources})
    target_link_libraries(pngtest
@@ -234,7 +236,7 @@ index b0e1cfe6c..774de0e2c 100644
  
    png_add_test(NAME pngtest
                 COMMAND pngtest
-@@ -786,7 +745,7 @@ if(PNG_TESTS AND PNG_SHARED)
+@@ -786,7 +747,7 @@ if(PNG_TESTS AND PNG_SHARED)
  
    add_executable(pngvalid ${pngvalid_sources})
    target_link_libraries(pngvalid
@@ -243,7 +245,7 @@ index b0e1cfe6c..774de0e2c 100644
  
    png_add_test(NAME pngvalid-gamma-16-to-8
                 COMMAND pngvalid
-@@ -833,7 +792,7 @@ if(PNG_TESTS AND PNG_SHARED)
+@@ -833,7 +794,7 @@ if(PNG_TESTS AND PNG_SHARED)
  
    add_executable(pngstest ${pngstest_sources})
    target_link_libraries(pngstest
@@ -252,7 +254,7 @@ index b0e1cfe6c..774de0e2c 100644
  
    foreach(gamma_type 1.8 linear none sRGB)
      foreach(alpha_type none alpha)
-@@ -889,7 +848,7 @@ if(PNG_TESTS AND PNG_SHARED)
+@@ -889,7 +850,7 @@ if(PNG_TESTS AND PNG_SHARED)
  
    add_executable(pngunknown ${pngunknown_sources})
    target_link_libraries(pngunknown
@@ -261,7 +263,7 @@ index b0e1cfe6c..774de0e2c 100644
  
    png_add_test(NAME pngunknown-discard
                 COMMAND pngunknown
-@@ -923,7 +882,7 @@ if(PNG_TESTS AND PNG_SHARED)
+@@ -923,7 +884,7 @@ if(PNG_TESTS AND PNG_SHARED)
  
    add_executable(pngimage ${pngimage_sources})
    target_link_libraries(pngimage
@@ -270,7 +272,7 @@ index b0e1cfe6c..774de0e2c 100644
  
    png_add_test(NAME pngimage-quick
                 COMMAND pngimage
-@@ -938,7 +897,7 @@ endif()
+@@ -938,7 +899,7 @@ endif()
  if(PNG_SHARED AND PNG_TOOLS)
    add_executable(pngfix ${pngfix_sources})
    target_link_libraries(pngfix
@@ -279,7 +281,7 @@ index b0e1cfe6c..774de0e2c 100644
    set(PNG_BIN_TARGETS pngfix)
  
    add_executable(png-fix-itxt ${png_fix_itxt_sources})
-@@ -1031,111 +990,20 @@ if(NOT WIN32 OR CYGWIN OR MINGW)
+@@ -1031,111 +992,20 @@ if(NOT WIN32 OR CYGWIN OR MINGW)
    set(includedir "${CMAKE_INSTALL_FULL_INCLUDEDIR}")
    set(LIBS "-lz -lm")
    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/libpng.pc.in"
@@ -399,7 +401,7 @@ index b0e1cfe6c..774de0e2c 100644
  # TODO: Create MSVC import lib for MinGW-compiled shared lib.
  # pexports libpng.dll > libpng.def
 diff --git a/contrib/gregbook/readpng.c b/contrib/gregbook/readpng.c
-index fad9b536a..c57b02e2c 100644
+index fad9b53..c57b02e 100644
 --- a/contrib/gregbook/readpng.c
 +++ b/contrib/gregbook/readpng.c
 @@ -55,7 +55,7 @@
@@ -412,7 +414,7 @@ index fad9b536a..c57b02e2c 100644
  #include "png.h"        /* libpng header */
  #include "readpng.h"    /* typedefs, common macros, public prototypes */
 diff --git a/contrib/gregbook/readpng2.c b/contrib/gregbook/readpng2.c
-index 610b3cd87..f697f1f91 100644
+index 610b3cd..f697f1f 100644
 --- a/contrib/gregbook/readpng2.c
 +++ b/contrib/gregbook/readpng2.c
 @@ -63,7 +63,7 @@
@@ -425,7 +427,7 @@ index 610b3cd87..f697f1f91 100644
  #include "readpng2.h"   /* typedefs, common macros, public prototypes */
  
 diff --git a/contrib/gregbook/writepng.c b/contrib/gregbook/writepng.c
-index 055c74374..cdfd448c4 100644
+index 055c743..cdfd448 100644
 --- a/contrib/gregbook/writepng.c
 +++ b/contrib/gregbook/writepng.c
 @@ -55,7 +55,7 @@
@@ -438,7 +440,7 @@ index 055c74374..cdfd448c4 100644
  #include "png.h"        /* libpng header, includes setjmp.h */
  #include "writepng.h"   /* typedefs, common macros, public prototypes */
 diff --git a/contrib/libtests/fakepng.c b/contrib/libtests/fakepng.c
-index 6512c1401..7b6ac0642 100644
+index 6512c14..7b6ac06 100644
 --- a/contrib/libtests/fakepng.c
 +++ b/contrib/libtests/fakepng.c
 @@ -8,7 +8,7 @@
@@ -451,7 +453,7 @@ index 6512c1401..7b6ac0642 100644
  void
  put_uLong(uLong val)
 diff --git a/contrib/libtests/makepng.c b/contrib/libtests/makepng.c
-index a866fc1d1..9a1ccc104 100644
+index a866fc1..9a1ccc1 100644
 --- a/contrib/libtests/makepng.c
 +++ b/contrib/libtests/makepng.c
 @@ -144,7 +144,7 @@
@@ -464,7 +466,7 @@ index a866fc1d1..9a1ccc104 100644
  /* Work round for GCC complaints about casting a (double) function result to
   * an unsigned:
 diff --git a/contrib/libtests/pngvalid.c b/contrib/libtests/pngvalid.c
-index 64de1714a..9b5585170 100644
+index 64de171..9b55851 100644
 --- a/contrib/libtests/pngvalid.c
 +++ b/contrib/libtests/pngvalid.c
 @@ -56,7 +56,7 @@
@@ -477,7 +479,7 @@ index 64de1714a..9b5585170 100644
  
  /* 1.6.1 added support for the configure test harness, which uses 77 to indicate
 diff --git a/contrib/tools/checksum-icc.c b/contrib/tools/checksum-icc.c
-index 83e1f9a43..e9602ed36 100644
+index 83e1f9a..e9602ed 100644
 --- a/contrib/tools/checksum-icc.c
 +++ b/contrib/tools/checksum-icc.c
 @@ -11,7 +11,7 @@
@@ -490,7 +492,7 @@ index 83e1f9a43..e9602ed36 100644
  static int
  read_one_file(FILE *ip, const char *name)
 diff --git a/contrib/tools/png-fix-itxt.c b/contrib/tools/png-fix-itxt.c
-index b8286b9e5..287b0ac5b 100644
+index b8286b9..287b0ac 100644
 --- a/contrib/tools/png-fix-itxt.c
 +++ b/contrib/tools/png-fix-itxt.c
 @@ -28,7 +28,7 @@
@@ -503,7 +505,7 @@ index b8286b9e5..287b0ac5b 100644
  #define MAX_LENGTH 500000
  
 diff --git a/contrib/tools/pngcp.c b/contrib/tools/pngcp.c
-index cf621fa5b..de655d6e8 100644
+index cf621fa..de655d6 100644
 --- a/contrib/tools/pngcp.c
 +++ b/contrib/tools/pngcp.c
 @@ -76,7 +76,7 @@
@@ -516,7 +518,7 @@ index cf621fa5b..de655d6e8 100644
  #ifndef PNG_SETJMP_SUPPORTED
  #  include <setjmp.h> /* because png.h did *not* include this */
 diff --git a/contrib/tools/pngfix.c b/contrib/tools/pngfix.c
-index 3f0e334f8..676938ace 100644
+index 3f0e334..676938a 100644
 --- a/contrib/tools/pngfix.c
 +++ b/contrib/tools/pngfix.c
 @@ -50,7 +50,7 @@
@@ -529,7 +531,7 @@ index 3f0e334f8..676938ace 100644
     /* zlib.h sometimes #defines const to nothing, undo this. */
  #  undef const
 diff --git a/contrib/visupng/PngFile.c b/contrib/visupng/PngFile.c
-index cf943f32a..5ff07af62 100644
+index cf943f3..5ff07af 100644
 --- a/contrib/visupng/PngFile.c
 +++ b/contrib/visupng/PngFile.c
 @@ -13,7 +13,7 @@
@@ -542,7 +544,7 @@ index cf943f32a..5ff07af62 100644
  #include "png.h"
  #include "pngfile.h"
 diff --git a/contrib/visupng/VisualPng.c b/contrib/visupng/VisualPng.c
-index 6f7b1dfe5..214633788 100644
+index 6f7b1df..2146337 100644
 --- a/contrib/visupng/VisualPng.c
 +++ b/contrib/visupng/VisualPng.c
 @@ -27,7 +27,7 @@
@@ -555,7 +557,7 @@ index 6f7b1dfe5..214633788 100644
  /* application includes */
  
 diff --git a/example.c b/example.c
-index 6af8f6f90..4fa606497 100644
+index 6af8f6f..4fa6064 100644
 --- a/example.c
 +++ b/example.c
 @@ -41,7 +41,7 @@
@@ -568,7 +570,7 @@ index 6af8f6f90..4fa606497 100644
  int main(int argc, const char **argv)
  {
 diff --git a/pngstruct.h b/pngstruct.h
-index fe5fa0415..97a267437 100644
+index fe5fa04..97a2674 100644
 --- a/pngstruct.h
 +++ b/pngstruct.h
 @@ -24,7 +24,7 @@
@@ -581,7 +583,7 @@ index fe5fa0415..97a267437 100644
     /* zlib.h sometimes #defines const to nothing, undo this. */
  #  undef const
 diff --git a/pngtest.c b/pngtest.c
-index 08140dd44..eb7064fba 100644
+index 08140dd..eb7064f 100644
 --- a/pngtest.c
 +++ b/pngtest.c
 @@ -39,7 +39,7 @@
@@ -594,7 +596,7 @@ index 08140dd44..eb7064fba 100644
  
  #include "png.h"
 diff --git a/scripts/pnglibconf.dfa b/scripts/pnglibconf.dfa
-index f466da1a3..ce33dea69 100644
+index f466da1..ce33dea 100644
 --- a/scripts/pnglibconf.dfa
 +++ b/scripts/pnglibconf.dfa
 @@ -343,7 +343,7 @@ option MIPS_MMI_CHECK disabled requires ALIGNED_MEMORY,

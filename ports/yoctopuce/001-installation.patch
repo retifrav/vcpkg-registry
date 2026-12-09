@@ -1,8 +1,8 @@
 diff --git a/Sources/CMakeLists.txt b/Sources/CMakeLists.txt
-index 76b9ec1..a1479f4 100644
+index 76b9ec1..08f0e4f 100644
 --- a/Sources/CMakeLists.txt
 +++ b/Sources/CMakeLists.txt
-@@ -1,15 +1,8 @@
+@@ -1,15 +1,10 @@
 -# Create a library called "YoctoLib" which includes the .cpp and .c source files and
 -cmake_minimum_required(VERSION 3.8)
 +cmake_minimum_required(VERSION 3.22)
@@ -13,15 +13,15 @@ index 76b9ec1..a1479f4 100644
 -if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT AND ${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
 -SET(CMAKE_INSTALL_PREFIX "/usr")
 -endif()
--include(GNUInstallDirs)
--
+ include(GNUInstallDirs)
+ 
 -
 -set(YoctoLibHSources
 +set(yoctoHSources
  
  #-- yocto_patch_h_start --
  	yocto_api.h
-@@ -94,7 +87,7 @@ set(YoctoLibHSources
+@@ -94,7 +89,7 @@ set(YoctoLibHSources
  )
  
  
@@ -30,7 +30,7 @@ index 76b9ec1..a1479f4 100644
  #-- yocto_patch_start --
  	yocto_api.cpp
  	yocto_accelerometer.cpp
-@@ -177,14 +170,16 @@ set(YoctoLibCppSources
+@@ -177,14 +172,25 @@ set(YoctoLibCppSources
  #-- yocto_patch_stop --
  )
  
@@ -48,23 +48,34 @@ index 76b9ec1..a1479f4 100644
 -install(FILES yapi/yapi.h yapi/ydef.h yapi/yversion.h yapi/yjson.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/yapi)
 +
 +target_link_libraries(${PROJECT_NAME} PRIVATE yapi)
++# the installed config has to find it too; this is set after add_subdirectory(yapi),
++# as otherwise yapi would get it too and look for itself
++list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "yapi REQUIRED")
 +
-+target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
++target_include_directories(${PROJECT_NAME}
++	PRIVATE
++		${CMAKE_CURRENT_SOURCE_DIR}
++	INTERFACE
++		# where external projects will look for the library's public headers
++		$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
++)
 +
 +# are all of those actually public headers?
 +set_target_properties(${PROJECT_NAME} PROPERTIES PUBLIC_HEADER "${yoctoHSources}")
 +
 +include("${CMAKE_CURRENT_SOURCE_DIR}/Installing.cmake")
 diff --git a/Sources/yapi/CMakeLists.txt b/Sources/yapi/CMakeLists.txt
-index 1bb413a..a2d6f81 100644
+index 1bb413a..6ae7a66 100644
 --- a/Sources/yapi/CMakeLists.txt
 +++ b/Sources/yapi/CMakeLists.txt
-@@ -1,21 +1,15 @@
+@@ -1,20 +1,16 @@
 -cmake_minimum_required(VERSION 3.8)
 +cmake_minimum_required(VERSION 3.22)
  
 -project(yapi VERSION 1.0.1 DESCRIPTION "Yoctopuce YAPI V2 library")
 +project(yapi VERSION ${yoctopuce_VERSION} DESCRIPTION "Yoctopuce API library")
++
++include(GNUInstallDirs)
  
  option(USE_YSSL "Include SSL/TLS support" ON)
  
@@ -73,19 +84,18 @@ index 1bb413a..a2d6f81 100644
 +	add_subdirectory(mbedtls)
  else()
 -add_compile_definitions(NO_YSSL)
-+	add_compile_definitions(NO_YSSL)
- endif()
- 
+-endif()
+-
 -if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT AND ${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
 -SET(CMAKE_INSTALL_PREFIX "/usr")
--endif()
++	add_compile_definitions(NO_YSSL)
+ endif()
 -include(GNUInstallDirs)
 -
--
+ 
  set(YAPI_C_FILES
  	yapi.c
- 	ystream.c
-@@ -34,18 +28,23 @@ set(YAPI_C_FILES
+@@ -34,18 +30,29 @@ set(YAPI_C_FILES
  	yssl.c
  )
  
@@ -99,7 +109,13 @@ index 1bb413a..a2d6f81 100644
 +	target_link_libraries(${PROJECT_NAME} PRIVATE mbedtls)
  endif()
  
-+target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
++target_include_directories(${PROJECT_NAME}
++	PRIVATE
++		${CMAKE_CURRENT_SOURCE_DIR}
++	INTERFACE
++		# where external projects will look for the library's public headers
++		$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
++)
  
 -target_include_directories (yapi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 -
@@ -116,7 +132,7 @@ index 1bb413a..a2d6f81 100644
  endif()
  
  if (APPLE)
-@@ -57,11 +56,15 @@ if (APPLE)
+@@ -57,11 +64,15 @@ if (APPLE)
  	if (NOT IOKIT_FRAMEWORK)
  	    message(FATAL_ERROR "IOKit not found")
  	endif()

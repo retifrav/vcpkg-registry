@@ -47,6 +47,8 @@ target_sources(${PROJECT_NAME}
 )
 
 find_package(zlib CONFIG REQUIRED)
+# the installed config has to find it too
+list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "zlib CONFIG REQUIRED")
 target_link_libraries(${PROJECT_NAME}
     PUBLIC # ioapi.h, unzip.h and zip.h include zlib.h
         zlib::zlib
@@ -56,6 +58,7 @@ if(ENABLE_BZIP2)
     message(STATUS "Building with bzip2 support")
 
     find_package(bzip2 CONFIG REQUIRED)
+    list(APPEND PROJECT_DEPENDENCIES_FOR_PACKAGE "bzip2 CONFIG REQUIRED")
     target_link_libraries(${PROJECT_NAME}
         PRIVATE
             bzip2
