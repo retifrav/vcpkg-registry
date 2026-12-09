@@ -1,9 +1,9 @@
 {
     "name": "lzma",
-    "version": "26.1.0",
-    "description": "LZMA provides a high compression ratio and fast decompression",
+    "version": "26.6.0",
+    "description": "LZMA SDK: LZMA, LZMA2 and XZ compression and decompression, 7z decompression",
     "homepage": "https://7-zip.org/sdk.html",
-    "license": null,
+    "license": "LZMA-SDK-9.22",
     "dependencies":
     [
         {
@@ -16,18 +16,8 @@
         },
         {
             "name": "decovar-vcpkg-cmake",
-            "host": true
+            "host": true,
+            "version>=": "2026-12-09"
         }
-    ],
-    "default-features":
-    [
-        "enable-avx2"
-    ],
-    "features":
-    {
-        "enable-avx2":
-        {
-            "description": "Enable AVX2 intrinsics"
-        }
-    }
+    ]
 }
