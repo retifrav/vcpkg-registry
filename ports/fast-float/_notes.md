@@ -8,7 +8,7 @@ The library is called `fast_float` everywhere upstream (*repository, project, he
 
 The package, the target and the namespace are upstream's own: `find_package(FastFloat CONFIG REQUIRED)` and `FastFloat::fast_float`, with upstream's file names `FastFloatConfig.cmake` and `FastFloatConfigVersion.cmake`, so a consumer written for upstream's installation or for another package manager finds it unchanged. That makes three names in this port that are not the port name:
 
-- the project is called `FastFloat`, because the common `Installing.cmake` names the package after the project. The config is therefore installed into `share/FastFloat/` and not into `share/fast-float/`, where vcpkg puts the copyright, and `vcpkg_cmake_config_fixup()` gets that as its `PACKAGE_NAME`. `share/fast-float/` would not do anyway: CMake looks for `FastFloat` only in folders whose names start with it (*ignoring case*)
+- the project is called `FastFloat`, because the common `Installing.cmake` names the package after the project. The config is therefore installed into `share/fastfloat/` (*the package name in lower case, with the files keeping upstream's case*) and not into `share/fast-float/`, where vcpkg puts the copyright, and `vcpkg_cmake_config_fixup()` gets `fastfloat` as its `PACKAGE_NAME`. `share/fast-float/` would not do anyway: CMake looks for `FastFloat` only in folders whose names start with it (*ignoring case*)
 - the target is called `fast_float`, so it is listed in `PROJECT_TARGETS_TO_INSTALL`
 - `PROJECT_NAMESPACE_FOR_PACKAGE` is `FastFloat`
 
