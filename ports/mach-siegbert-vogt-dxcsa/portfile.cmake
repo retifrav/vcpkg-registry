@@ -29,8 +29,10 @@ vcpkg_cmake_configure(
 
 vcpkg_cmake_install()
 
+# the package is MachSiegbertVogtDXCSA, and the common Installing.cmake puts the config
+# into a folder named like the package in lower case
 vcpkg_cmake_config_fixup(
-    PACKAGE_NAME "MachSiegbertVogtDXCSA"
+    PACKAGE_NAME "machsiegbertvogtdxcsa"
 )
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")

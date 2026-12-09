@@ -6,6 +6,8 @@ project("MachSiegbertVogtDXCSA"
     VERSION "${DIRECTX_SHADER_COMPILER_HEXOPS_VERSION}"
 )
 
+include(GNUInstallDirs)
+
 add_library(${PROJECT_NAME})
 
 set(sources
