@@ -28,9 +28,7 @@ vcpkg_cmake_configure(
 
 vcpkg_cmake_install()
 
-vcpkg_cmake_config_fixup(
-    PACKAGE_NAME "xxHash"
-)
+vcpkg_cmake_config_fixup()
 
 if("tool" IN_LIST FEATURES)
     vcpkg_copy_tools(TOOL_NAMES xxhsum AUTO_CLEAN)

@@ -1424,7 +1424,7 @@
         "xxhash":
         {
             "baseline": "0.8.4",
-            "port-version": 0
+            "port-version": 1
         },
         "xz":
         {

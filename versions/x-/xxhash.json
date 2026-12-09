@@ -3,6 +3,12 @@
     [
         {
             "version": "0.8.4",
+            "port-version": 1,
+            "git-tree": "7f0a023367cc6a52ac444d2fc5e0f880c4cae494"
+        },
+        {
+            "version": "0.8.4",
+            "port-version": 0,
             "git-tree": "85c6be366fb973883ad89319d7714ac4e15b1cff"
         },
         {

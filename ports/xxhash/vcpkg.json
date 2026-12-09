@@ -1,6 +1,7 @@
 {
     "name": "xxhash",
     "version": "0.8.4",
+    "port-version": 1,
     "description": "Extremely fast non-cryptographic hash algorithm",
     "homepage": "https://xxhash.com/",
     "license": "BSD-2-Clause",
@@ -15,7 +16,8 @@
         },
         {
             "name": "decovar-vcpkg-cmake",
-            "host": true
+            "host": true,
+            "version>=": "2026-12-09"
         }
     ],
     "features":
