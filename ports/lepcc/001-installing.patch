@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index b47da64..2734276 100644
+index b47da64..4abbe57 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -1,28 +1,75 @@
+@@ -1,28 +1,77 @@
 -cmake_minimum_required(VERSION 3.6)
 +cmake_minimum_required(VERSION 3.22)
  
@@ -11,6 +11,11 @@ index b47da64..2734276 100644
 +project(lepcc CXX C)
  
 -set(ROOT_DIR "${PROJECT_SOURCE_DIR}")
++include(GNUInstallDirs)
+ 
+-file(GLOB BASE_SRCS src/*.cpp)
+-set(CMAKE_CXX_STANDARD 11)
+-message(INFO "files ${BASE_SRCS}")
 +set(REQUIRED_CPP_STANDARD 11 CACHE STRING "Required C++ standard")
 +if(DEFINED CMAKE_CXX_STANDARD)
 +    if(CMAKE_CXX_STANDARD LESS ${REQUIRED_CPP_STANDARD})
@@ -24,20 +29,19 @@ index b47da64..2734276 100644
 +    set(CMAKE_CXX_EXTENSIONS NO)
 +endif()
  
--file(GLOB BASE_SRCS src/*.cpp)
--set(CMAKE_CXX_STANDARD 11)
--message(INFO "files ${BASE_SRCS}")
-+set(CMAKE_DEBUG_POSTFIX "d" CACHE STRING "Filename postfix for libraries under DEBUG configuration")
- 
 -set(LEPCC_INCLUDE_DIR "${PROJECT_SOURCE_DIR}/src/include")
 -message(INFO "LEPCC_INCLUDE_DIR ${LEPCC_INCLUDE_DIR}")
-+option(LEPCC_BUILD_TESTS "Build tests" 0)
++set(CMAKE_DEBUG_POSTFIX "d" CACHE STRING "Filename postfix for libraries under DEBUG configuration")
  
 -set(TEST_SRCS ${PROJECT_SOURCE_DIR}/src/Test_C_Api.cpp)
 -message(INFO "TEST_SRCS ${TEST_SRCS}")
-+add_library(${PROJECT_NAME})
++option(LEPCC_BUILD_TESTS "Build tests" 0)
  
 -list(REMOVE_ITEM BASE_SRCS ${TEST_SRCS})
++add_library(${PROJECT_NAME})
+ 
+-message(INFO "files ${BASE_SRCS}")
+-add_library(lepcc "${BASE_SRCS}")
 +set(sources
 +    src/BitMask.cpp
 +    src/BitStuffer2.cpp
@@ -50,24 +54,22 @@ index b47da64..2734276 100644
 +    src/lepcc_c_api_impl.cpp
 +)
  
--message(INFO "files ${BASE_SRCS}")
--add_library(lepcc "${BASE_SRCS}")
+-target_include_directories(
+-  lepcc
+-  PUBLIC "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}>/src/include")
 +set(public_headers
 +    src/include/lepcc_c_api.h
 +    src/include/lepcc_tpl_api.h
 +    src/include/lepcc_types.h
 +)
  
--target_include_directories(
--  lepcc
--  PUBLIC "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}>/src/include")
+-add_executable(lepcctest ${TEST_SRCS})
+-target_link_libraries(lepcctest lepcc)
 +target_sources(${PROJECT_NAME}
 +    PRIVATE
 +        ${sources}
 +)
- 
--add_executable(lepcctest ${TEST_SRCS})
--target_link_libraries(lepcctest lepcc)
++
 +target_include_directories(${PROJECT_NAME}
 +    PRIVATE
 +        # where the library itself will look for its internal headers

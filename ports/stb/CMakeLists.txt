@@ -7,6 +7,8 @@ project("stb"
     VERSION ${STB_VERSION}
 )
 
+include(GNUInstallDirs)
+
 add_library(${PROJECT_NAME} INTERFACE)
 
 set(public_headers

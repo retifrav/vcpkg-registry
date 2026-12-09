@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 03417722..0ddac14d 100644
+index 0341772..e821a63 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -1,5 +1,4 @@
@@ -21,7 +21,7 @@ index 03417722..0ddac14d 100644
  
  include(GNUInstallDirs)
  
-@@ -251,40 +251,32 @@ if (GLM_BUILD_TESTS)
+@@ -251,40 +251,12 @@ if (GLM_BUILD_TESTS)
  	add_subdirectory(test)
  endif()
  
@@ -62,32 +62,12 @@ index 03417722..0ddac14d 100644
 -		"${CMAKE_CURRENT_BINARY_DIR}/cmake_uninstall.cmake"
 -	)
 -endif()
-+include(CMakePackageConfigHelpers)
++set(PROJECT_TARGETS_TO_INSTALL ${PROJECT_NAME} ${PROJECT_NAME}-header-only)
++set(PROJECT_NAMESPACE_FOR_PACKAGE "${PROJECT_NAME}")
++include("${CMAKE_CURRENT_SOURCE_DIR}/Installing.cmake")
 +
-+install(TARGETS ${PROJECT_NAME} ${PROJECT_NAME}-header-only
-+	EXPORT "${PROJECT_NAME}Targets"
-+)
 +# should be via PUBLIC_HEADER, but need to preserve the directory structure
 +install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/glm"
 +	DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 +	PATTERN "CMakeLists.txt" EXCLUDE
-+)
-+install(EXPORT "${PROJECT_NAME}Targets"
-+	FILE "${PROJECT_NAME}Targets.cmake"
-+	NAMESPACE "${PROJECT_NAME}::"
-+	DESTINATION "share/${PROJECT_NAME}"
-+)
-+write_basic_package_version_file(
-+	"${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake"
-+	COMPATIBILITY AnyNewerVersion
-+)
-+configure_package_config_file(
-+	"${CMAKE_CURRENT_SOURCE_DIR}/Config.cmake.in"
-+	"${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
-+	INSTALL_DESTINATION "share/${PROJECT_NAME}"
-+)
-+install(FILES
-+	"${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
-+	"${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake"
-+	DESTINATION "share/${PROJECT_NAME}"
 +)

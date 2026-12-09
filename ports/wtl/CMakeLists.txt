@@ -4,6 +4,8 @@ project("wtl"
     VERSION 10.0.10320
 )
 
+include(GNUInstallDirs)
+
 add_library(${PROJECT_NAME} INTERFACE)
 
 set(public_headers

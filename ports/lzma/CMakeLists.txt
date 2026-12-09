@@ -6,6 +6,8 @@ project("lzma"
     VERSION "${LZMA_VERSION}"
 )
 
+include(GNUInstallDirs)
+
 option(ENABLE_AVX2 "Enable AVX2 intrinsics" 1)
 #option(ENABLE_AVX  "Enable AVX intrinsics"  0)
 

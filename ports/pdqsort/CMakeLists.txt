@@ -6,6 +6,8 @@ project("pdqsort"
     LANGUAGES CXX
 )
 
+include(GNUInstallDirs)
+
 set(REQUIRED_CPP_STANDARD 11 CACHE STRING "Required C++ standard")
 
 if(DEFINED CMAKE_CXX_STANDARD)

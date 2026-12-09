@@ -10,6 +10,10 @@ file(COPY
     "${CURRENT_HOST_INSTALLED_DIR}/share/decovar-vcpkg-cmake/common/Config.cmake.in"
     DESTINATION "${SOURCE_PATH}"
 )
+file(COPY
+    "${CURRENT_HOST_INSTALLED_DIR}/share/decovar-vcpkg-cmake/common/Installing.cmake"
+    DESTINATION "${SOURCE_PATH}"
+)
 
 if("tools" IN_LIST FEATURES AND VCPKG_TARGET_IS_EMSCRIPTEN)
     message(

@@ -70,7 +70,7 @@ index fceb0ec..fe50a42 100644
  include(GetZstdLibraryVersion)
  GetZstdLibraryVersion(${LIBRARY_DIR}/zstd.h zstd_VERSION_MAJOR zstd_VERSION_MINOR zstd_VERSION_PATCH)
 diff --git a/build/cmake/lib/CMakeLists.txt b/build/cmake/lib/CMakeLists.txt
-index 5ce2400..2cff26e 100644
+index 5ce2400..af6548b 100644
 --- a/build/cmake/lib/CMakeLists.txt
 +++ b/build/cmake/lib/CMakeLists.txt
 @@ -7,11 +7,9 @@
@@ -111,7 +111,7 @@ index 5ce2400..2cff26e 100644
  endif()
  
  file(GLOB CommonSources ${LIBRARY_DIR}/common/*.c)
-@@ -123,168 +135,61 @@ endmacro ()
+@@ -123,168 +135,63 @@ endmacro ()
  # Define directories containing the library's public headers
  set(PUBLIC_INCLUDE_DIRS ${LIBRARY_DIR})
  set(CMAKE_RC_FLAGS "${CMAKE_RC_FLAGS} /I \"${LIBRARY_DIR}\"")
@@ -176,6 +176,8 @@ index 5ce2400..2cff26e 100644
 -        target_link_libraries(libzstd INTERFACE libzstd_static)
 +# PUBLIC and not INTERFACE, so the resource compiler finds zstd.h too
 +target_include_directories(${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${PUBLIC_INCLUDE_DIRS}>)
++# upstream has that as INCLUDES DESTINATION of its install(TARGETS)
++target_include_directories(${PROJECT_NAME} INTERFACE $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 +if (ZSTD_MULTITHREAD_SUPPORT)
 +    target_compile_definitions(${PROJECT_NAME} PUBLIC ZSTD_MULTITHREAD)
 +    if (UNIX AND NOT APPLE)

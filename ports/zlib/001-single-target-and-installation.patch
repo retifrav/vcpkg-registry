@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 2ccbab9..ff3f766 100644
+index 2ccbab9..696e2f3 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -1,4 +1,4 @@
@@ -8,7 +8,7 @@ index 2ccbab9..ff3f766 100644
  
  project(
      zlib
-@@ -233,54 +233,76 @@ set(ZLIB_SRCS
+@@ -233,54 +233,77 @@ set(ZLIB_SRCS
      uncompr.c
      zutil.c)
  
@@ -47,6 +47,7 @@ index 2ccbab9..ff3f766 100644
 +    PUBLIC
 +        $<BUILD_INTERFACE:${zlib_BINARY_DIR}>
 +        $<BUILD_INTERFACE:${zlib_SOURCE_DIR}>
++        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 +)
 +
 +target_compile_definitions(zlib
@@ -125,7 +126,7 @@ index 2ccbab9..ff3f766 100644
  
      if(UNIX
          AND NOT APPLE
-@@ -298,120 +320,9 @@ if(ZLIB_BUILD_SHARED)
+@@ -298,120 +321,9 @@ if(ZLIB_BUILD_SHARED)
          AND NOT (CMAKE_SYSTEM_NAME STREQUAL "SunOS"))
  endif(ZLIB_BUILD_SHARED)
  

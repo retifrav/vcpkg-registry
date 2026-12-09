@@ -96,7 +96,7 @@ Microsoft's `sqlite3` port has it as the `unicode` feature (*added in [#41753](h
     endif()
     ```
     for static linkage the wrapper adds the `data` component and orders the libraries by itself;
-4. package config: the common `Config.cmake.in` from `decovar-vcpkg-cmake` has no dependencies, but a static `sqlite3` gets `$<LINK_ONLY:ICU::...>` in its exported link interface, so the port would need its own `Config.cmake.in` with `find_dependency(ICU COMPONENTS i18n uc)` for static builds (*conditional, the same way as `ports/curl/Config.cmake.in` does it for its dependencies*);
+4. package config: a static `sqlite3` gets `$<LINK_ONLY:ICU::...>` in its exported link interface, so for static builds the port would need `ICU COMPONENTS i18n uc` in `PROJECT_DEPENDENCIES_FOR_PACKAGE`, which becomes a `find_dependency()` call in the common `Config.cmake.in` (*conditional, the same way as the `curl` patch does it for its dependencies*);
 5. consumers: C-only projects linking to a static `sqlite3` with ICU would need to enable `CXX` as well, which is what the GDAL patch in Microsoft's registry is about.
 
 None of that has been tried here, so it is a starting point rather than a recipe.

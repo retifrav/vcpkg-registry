@@ -4,6 +4,8 @@ project(rapidxml
     VERSION 1.13.0
 )
 
+include(GNUInstallDirs)
+
 add_library(${PROJECT_NAME} INTERFACE)
 
 set(public_headers

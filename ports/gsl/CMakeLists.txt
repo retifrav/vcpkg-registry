@@ -7,6 +7,8 @@ project(gsl
     VERSION ${GSL_VERSION}
 )
 
+include(GNUInstallDirs)
+
 set(PROJECT_NAMESPACE_FOR_PACKAGE "gsl")
 
 # function to extract parameters from makefile, space-separated values are returned as lists
@@ -88,11 +90,17 @@ target_include_directories(gslcblas
     PRIVATE
         ${CMAKE_CURRENT_BINARY_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}
+    INTERFACE
+        # where external projects will look for the library's public headers
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 target_include_directories(gsl
     PRIVATE
         ${CMAKE_CURRENT_BINARY_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}
+    INTERFACE
+        # where external projects will look for the library's public headers
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 
 # need to copy all headers to the gsl directory for the build

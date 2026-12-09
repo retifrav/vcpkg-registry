@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 99bd754..1b51c72 100644
+index 99bd754..886c648 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -1,82 +1,58 @@
+@@ -1,82 +1,60 @@
 -cmake_minimum_required(VERSION 3.5)
 +cmake_minimum_required(VERSION 3.22)
  
@@ -25,6 +25,8 @@ index 99bd754..1b51c72 100644
 -if(NOT CMAKE_DEBUG_POSTFIX)
 -    set(CMAKE_DEBUG_POSTFIX "d")
 -endif()
++include(GNUInstallDirs)
++
 +option(BUILD_EXAMPLES "Build examples" 0)
 +option(BUILD_TESTS "Build tests" 0)
 +

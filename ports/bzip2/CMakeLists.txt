@@ -5,6 +5,8 @@ project("bzip2"
     VERSION 1.0.8
 )
 
+include(GNUInstallDirs)
+
 add_library(${PROJECT_NAME})
 
 if(CMAKE_BUILD_TYPE STREQUAL Debug)

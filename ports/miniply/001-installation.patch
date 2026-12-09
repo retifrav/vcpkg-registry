@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index bde25da..80edb43 100644
+index bde25da..c379422 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -1,20 +1,49 @@
+@@ -1,20 +1,51 @@
 -cmake_minimum_required(VERSION 3.5)
 +cmake_minimum_required(VERSION 3.22)
  
@@ -13,6 +13,8 @@ index bde25da..80edb43 100644
 +    LANGUAGES CXX
 +    VERSION "${MINIPLY_VERSION}"
 +)
++
++include(GNUInstallDirs)
  
  set(CMAKE_CXX_STANDARD 11)
  set(CMAKE_CXX_STANDARD_REQUIRED ON)

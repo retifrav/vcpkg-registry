@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 0a1b236..0e70351 100644
+index 0a1b236..297249d 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -1,31 +1,48 @@
+@@ -1,31 +1,50 @@
 -cmake_minimum_required(VERSION 3.13)
 +cmake_minimum_required(VERSION 3.22)
  
@@ -10,6 +10,8 @@ index 0a1b236..0e70351 100644
 +set(LAZPERF_VERSION "0.0.0" CACHE STRING "LAZperf version")
 +
 +project(lazperf VERSION ${LAZPERF_VERSION})
++
++include(GNUInstallDirs)
 +
 +option(WITH_TOOLS "Choose if LAZPERF tools should be built" 0)
 +option(WITH_TESTS "Choose if LAZPERF unit tests should be built" 0)

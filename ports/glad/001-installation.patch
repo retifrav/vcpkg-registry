@@ -1,8 +1,8 @@
 diff --git a/cmake/CMakeLists.txt b/cmake/CMakeLists.txt
-index 690282b..5e72759 100644
+index 690282b..d35fef1 100644
 --- a/cmake/CMakeLists.txt
 +++ b/cmake/CMakeLists.txt
-@@ -1,8 +1,13 @@
+@@ -1,8 +1,15 @@
 -#  configuration variables:
 -#    GLAD_SOURCES_DIR: path to the sources of glad (=python module)
 +cmake_minimum_required(VERSION 3.22)
@@ -16,11 +16,13 @@ index 690282b..5e72759 100644
 +    VERSION "${GLAD_VERSION}"
 +)
 +
++include(GNUInstallDirs)
++
 +set(CMAKE_DEBUG_POSTFIX "d" CACHE STRING "Filename postfix for libraries under DEBUG configuration")
  
  set(
      GLAD_CMAKE_DIR
-@@ -19,3 +24,20 @@ set(
+@@ -19,3 +26,25 @@ set(
  mark_as_advanced(GLAD_CMAKE_DIR)
  
  include(${GLAD_CMAKE_DIR}/GladConfig.cmake)
@@ -33,6 +35,11 @@ index 690282b..5e72759 100644
 +    #MERGE # what does that do?
 +    LOCATION "${CMAKE_CURRENT_BINARY_DIR}/generated" # has to be an absolute path
 +    API "${GLAD_API}"
++)
++# glad_add_library() knows only about the folder with the generated headers in the build tree
++target_include_directories(glad
++    INTERFACE
++        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 +)
 +
 +set(PROJECT_NAMESPACE_FOR_PACKAGE "glad")

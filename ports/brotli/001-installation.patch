@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 22b21d2..9f76d43 100644
+index 22b21d2..eb11dbd 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -1,7 +1,7 @@
@@ -37,7 +37,20 @@ index 22b21d2..9f76d43 100644
  # If Brotli is being bundled in another project, we don't want to
  # install anything.  However, we want to let people override this, so
  # we'll use the BROTLI_BUNDLED_MODE variable to let them do that; just
-@@ -191,13 +194,30 @@ if (NOT BROTLI_BUNDLED_MODE)
+@@ -159,7 +162,11 @@ foreach(lib ${BROTLI_SHARED_LIBRARIES} ${BROTLI_STATIC_LIBRARIES})
+   if (NOT BROTLI_EMSCRIPTEN)
+     set_target_properties(${lib} PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
+   endif()
+-  set_property(TARGET ${lib} APPEND PROPERTY INTERFACE_INCLUDE_DIRECTORIES "$<BUILD_INTERFACE:${BROTLI_INCLUDE_DIRS}>")
++  set_property(TARGET ${lib} APPEND PROPERTY INTERFACE_INCLUDE_DIRECTORIES
++    "$<BUILD_INTERFACE:${BROTLI_INCLUDE_DIRS}>"
++    # upstream has no include folder for the installed targets
++    "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
++  )
+ endforeach()  # BROTLI_xxx_LIBRARIES
+ 
+ target_link_libraries(brotlidec brotlicommon)
+@@ -191,13 +198,11 @@ if (NOT BROTLI_BUNDLED_MODE)
      )
    endif()
  
@@ -47,34 +60,15 @@ index 22b21d2..9f76d43 100644
 -    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
 -    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
 -  )
-+  include(CMakePackageConfigHelpers)
++  # the libraries are installed with the common Installing.cmake, which is copied here by the port
++  set(PROJECT_TARGETS_TO_INSTALL ${BROTLI_SHARED_LIBRARIES} ${BROTLI_STATIC_LIBRARIES})
++  include("${CMAKE_CURRENT_SOURCE_DIR}/Installing.cmake")
  
-+  # install the target and create export-set
-+  install(TARGETS ${BROTLI_SHARED_LIBRARIES} ${BROTLI_STATIC_LIBRARIES}
-+    EXPORT ${PROJECT_NAME}Targets
-+    INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
-+  )
-+  # generate and install export file
-+  install(EXPORT "${PROJECT_NAME}Targets"
-+      FILE "${PROJECT_NAME}Targets.cmake"
-+      DESTINATION "share/${PROJECT_NAME}"
-+  )
-+  # create config file
-+  configure_package_config_file(
-+    "${CMAKE_CURRENT_SOURCE_DIR}/Config.cmake.in"
-+    "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
-+    INSTALL_DESTINATION "share/${PROJECT_NAME}"
-+  )
-+  # install config files
-+  install(FILES
-+    "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
-+    DESTINATION "share/${PROJECT_NAME}"
-+  )
 +  # install public headers
    install(
      DIRECTORY ${BROTLI_INCLUDE_DIRS}/brotli
      DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
-@@ -303,93 +323,6 @@ if (NOT BROTLI_DISABLE_TESTS AND BROTLI_BUILD_TOOLS)
+@@ -303,93 +308,6 @@ if (NOT BROTLI_DISABLE_TESTS AND BROTLI_BUILD_TOOLS)
    endforeach()
  endif()  # BROTLI_DISABLE_TESTS
  

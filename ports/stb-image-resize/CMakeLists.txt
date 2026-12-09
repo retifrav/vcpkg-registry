@@ -7,6 +7,8 @@ project("stb-image-resize"
     VERSION ${STB_IMAGE_RESIZE_VERSION}
 )
 
+include(GNUInstallDirs)
+
 # exported as stb::image-resize, see _notes.md
 add_library(image-resize INTERFACE)
 

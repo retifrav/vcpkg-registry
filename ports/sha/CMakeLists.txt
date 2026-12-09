@@ -6,6 +6,8 @@ project("sha"
     LANGUAGES C
 )
 
+include(GNUInstallDirs)
+
 add_library(${PROJECT_NAME})
 
 target_sources(${PROJECT_NAME}

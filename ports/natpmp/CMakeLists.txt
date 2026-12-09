@@ -6,6 +6,8 @@ project(natpmp
     LANGUAGES C
 )
 
+include(GNUInstallDirs)
+
 option(ENABLE_TOOLS "Build tools" 0)
 
 add_library(${PROJECT_NAME})

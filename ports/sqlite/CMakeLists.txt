@@ -8,6 +8,8 @@ project("sqlite3"
     LANGUAGES C
 )
 
+include(GNUInstallDirs)
+
 set(CMAKE_DEBUG_POSTFIX "d" CACHE STRING "Filename postfix for libraries under DEBUG configuration")
 
 option(SQLITE_RECOMMENDED_OPTIONS    "Build with SQLite3 recommended options"          1)
