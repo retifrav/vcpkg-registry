@@ -1,0 +1,10 @@
+To use emdawnwebgpu (WebGPU for Emscripten) in your project:
+
+    find_package(emdawnwebgpu CONFIG REQUIRED)
+    target_link_libraries(${PROJECT_NAME} PRIVATE emdawnwebgpu::emdawnwebgpu)
+
+The target passes `--use-port=` with the installed `emdawnwebgpu.port.py` to emcc,
+both when compiling (for `<webgpu/webgpu.h>` and `<webgpu/webgpu_cpp.h>`) and when
+linking (for the bindings themselves), so do not pass Emscripten's own `--use-port=emdawnwebgpu`
+too, because that one downloads the same package from GitHub during the build. The program
+has to be linked with em++, as the bindings are C++.

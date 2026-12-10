@@ -1,0 +1,15 @@
+{
+    "name": "emdawnwebgpu",
+    "version": "2026.4.23",
+    "description": "Dawn's implementation of webgpu.h and webgpu_cpp.h for Emscripten, on top of the browser's WebGPU JavaScript API",
+    "homepage": "https://dawn.googlesource.com/dawn/+/refs/heads/main/src/emdawnwebgpu/",
+    "license": "BSD-3-Clause AND MIT AND (MIT OR NCSA)",
+    "supports": "emscripten",
+    "dependencies":
+    [
+        {
+            "name": "vcpkg-cmake-get-vars",
+            "host": true
+        }
+    ]
+}

@@ -946,6 +946,11 @@
             "baseline": "3.4.0",
             "port-version": 0
         },
+        "emdawnwebgpu":
+        {
+            "baseline": "2026.4.23",
+            "port-version": 0
+        },
         "fast-float":
         {
             "baseline": "9.0.0",
