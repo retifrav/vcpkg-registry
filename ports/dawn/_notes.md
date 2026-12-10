@@ -30,7 +30,7 @@ Even better would be to just have Dawn/WGPU (*Chrome/Firefox*) transpile shaders
 
 ### Skipping the Dawn build
 
-One might want to skip building Dawn (*so only build tint*), which is controlled with the `skip-building-dawn` port feature. When targeting WebAssembly, the port always skips it, whether that feature is set or not: none of the Dawn libraries are built for Emscripten, and Dawn's WebGPU bindings for Emscripten come from Emscripten's own `--use-port=emdawnwebgpu` instead (*see `usage`*).
+One might want to skip building Dawn (*so only build tint*), which is controlled with the `skip-building-dawn` port feature. When targeting WebAssembly, the port always skips it, whether that feature is set or not: none of the Dawn libraries are built for Emscripten, and Dawn's WebGPU bindings for Emscripten come from the `emdawnwebgpu` port instead (*see `usage`*), which installs the package that Emscripten's own `--use-port=emdawnwebgpu` would download from GitHub in the middle of the build.
 
 With Emscripten's default stack of 64 KB, tint overflows it in a Release build: on 2026-11-30 converting a 262-word SPIR-V compute shader to WGSL failed with `RuntimeError: table index is out of bounds` (*`-sSTACK_OVERFLOW_CHECK=2` reports it as a stack overflow*), and it worked with `-sSTACK_SIZE=1MB`. Debug builds did not show it. That is why `usage` suggests that linker option.
 
@@ -167,7 +167,7 @@ Dawn and tint add some compile options as `PUBLIC` for their own targets (*`/utf
 
 Since `chromium/8192` `src/utils/CMakeLists.txt` has `dawn_utils_config`, an `INTERFACE` library with the source root as include directory and the definitions that used to be in `dawn_internal_config` (*`DAWN_HAVE_UTILS_BUILD_CONFIG`, `DAWN_ENABLE_ASSERTS` in Debug, and `NOMINMAX` and `WIN32_LEAN_AND_MEAN` on Windows*). `dawn_shared_utils` links it as `PUBLIC`, so it is exported, and the patch wraps both the include directory (*an exported target cannot have a source path there*) and the definitions in `$<BUILD_INTERFACE:…>`. Consuming projects never got those definitions before either, because `dawn_internal_config` is linked as `PRIVATE`, which for static libraries exports only as `$<LINK_ONLY:…>`.
 
-Upstream added `webgpu_upstream_cpp_headers` in `chromium/8192`, an `INTERFACE` library with WebGPU C++ headers generated for the upstream `webgpu.h` of whichever implementation is targeted (*not Dawn's own `webgpu.h`*), which upstream installs only with `DAWN_ENABLE_INSTALL`. It is not a root here, so the port does not export it: a project using Dawn has `dawncpp_headers`, and for WebAssembly the C++ headers come from `emdawnwebgpu`.
+Upstream added `webgpu_upstream_cpp_headers` in `chromium/8192`, an `INTERFACE` library with WebGPU C++ headers generated for the upstream `webgpu.h` of whichever implementation is targeted (*not Dawn's own `webgpu.h`*), which upstream installs only with `DAWN_ENABLE_INSTALL`. It is not a root here, so the port does not export it: a project using Dawn has `dawncpp_headers`, and for WebAssembly the C++ headers come from the `emdawnwebgpu` port.
 
 The `monolithic` feature was removed in port version 2, because the two installations would export into the same `DawnTargets` set; the patched project fails when `DAWN_BUILD_MONOLITHIC_LIBRARY` is anything but `OFF`.
 
