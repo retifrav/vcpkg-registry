@@ -108,6 +108,8 @@ Ports that install Python packages with `x_vcpkg_get_python_packages()` (`dawn`,
 
 `tests/curl/test-curl-tool.sh -c <path-to-curl-tool>` checks a `curl[tool]` build against public services; it needs network access, and a single failing check should be re-run before blaming curl.
 
+`tests/dawn/` builds two programs, the smoke test `dawn-test` and `dawn-workaround-tests`, which `tests/dawn/run-workaround-tests.py --binary <it> --driver <name>=<icd.json>` runs on each given Vulkan driver (`/usr/share/vulkan/icd.d/lvp_icd.json` is lavapipe, `/etc/vulkan/icd.d/nvidia_icd.json` an NVIDIA GPU when the container has one, check with `ls /dev/nvidia* /dev/dri`); compare two versions by diffing the results. On a GPU the runner skips the runs that can crash the driver, and running them with `--allow-gpu-crash` is the user's call, never a default, as a crash can hang or reset the GPU that drives the host's display.
+
 ## Commits
 
 The user makes the commits, so leave changes in the working tree and propose subjects in the repository's format:

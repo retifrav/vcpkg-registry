@@ -69,6 +69,42 @@ if(TARGET dawn::dawn_native)
             dawn::dawn_native
             dawn::dawn_proc
     )
+
+    # the regression tests of Dawn's driver workarounds, run by run-workaround-tests.py (see README.md);
+    # they need the Vulkan backend at runtime, without it the executable finds no Vulkan adapter
+    set(WORKAROUND_TESTS "dawn-workaround-tests")
+    add_executable(${WORKAROUND_TESTS})
+
+    if(CMAKE_SYSTEM_NAME STREQUAL "Windows" AND CRT_LINKAGE_STATIC)
+        set_property(TARGET ${WORKAROUND_TESTS}
+            PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>"
+        )
+    endif()
+
+    set_target_properties(${WORKAROUND_TESTS}
+        PROPERTIES
+            DEBUG_POSTFIX "${CMAKE_DEBUG_POSTFIX}"
+    )
+
+    target_sources(${WORKAROUND_TESTS}
+        PRIVATE
+            src/workarounds/cases.cpp
+            src/workarounds/cases.h
+            src/workarounds/main.cpp
+    )
+
+    target_link_libraries(${WORKAROUND_TESTS}
+        PRIVATE
+            dawn::dawncpp_headers
+            dawn::dawn_native
+            dawn::dawn_proc
+    )
+
+    # gives the frames of the executable, the statically linked Dawn included,
+    # their names in the backtrace that the crash handler prints
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        target_link_options(${WORKAROUND_TESTS} PRIVATE -rdynamic)
+    endif()
 else()
     message(STATUS "Dawn targets are not available, testing only tint")
 endif()
@@ -81,6 +117,9 @@ endif()
 include(GNUInstallDirs)
 
 install(TARGETS ${CMAKE_PROJECT_NAME})
+if(TARGET dawn-workaround-tests)
+    install(TARGETS ${WORKAROUND_TESTS})
+endif()
 if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
     # the target file is the JavaScript loader, which expects the module next to it
     install(FILES
