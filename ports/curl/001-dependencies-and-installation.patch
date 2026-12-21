@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index c0d5724..77abc34 100644
+index a7a452b..1c9f04d 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -22,7 +22,7 @@
@@ -49,7 +49,7 @@ index c0d5724..77abc34 100644
  option(CURL_BUILD_EVERYTHING "Build optional build targets (examples, tests) by default" OFF)
  
  if(WIN32)
-@@ -347,20 +347,20 @@ endif()
+@@ -356,20 +356,20 @@ endif()
  
  # For debug libs and exes, add "-d" postfix
  if(NOT DEFINED CMAKE_DEBUG_POSTFIX)
@@ -78,7 +78,7 @@ index c0d5724..77abc34 100644
  
  # Lib flavor selected for curl tool
  if(BUILD_STATIC_CURL)
-@@ -813,7 +813,13 @@ if(NOT DEFINED _curl_stdlib_cxx)
+@@ -824,7 +824,13 @@ if(NOT DEFINED _curl_stdlib_cxx)
  endif()
  
  if(CURL_USE_OPENSSL)
@@ -93,7 +93,7 @@ index c0d5724..77abc34 100644
    set(_ssl_enabled ON)
    set(USE_OPENSSL ON)
  
-@@ -898,10 +904,11 @@ if(CURL_USE_MBEDTLS)
+@@ -944,10 +950,11 @@ if(CURL_USE_MBEDTLS)
  endif()
  
  if(CURL_USE_WOLFSSL)
@@ -107,22 +107,22 @@ index c0d5724..77abc34 100644
  
    if(CURL_DEFAULT_SSL_BACKEND AND CURL_DEFAULT_SSL_BACKEND STREQUAL "wolfssl")
      set(_valid_default_ssl_backend TRUE)
-@@ -962,31 +969,33 @@ endif()
+@@ -1012,31 +1019,33 @@ endif()
  # Keep ZLIB detection after TLS detection,
  # and before calling curl_openssl_check_exists().
  
--set(HAVE_LIBZ OFF)
+-set(CURL_HAVE_ZLIB OFF)
 -curl_dependency_option(CURL_ZLIB ZLIB "ZLIB")
 -if(ZLIB_FOUND)
--  set(HAVE_LIBZ ON)
+-  set(CURL_HAVE_ZLIB ON)
 -  # Depend on ZLIB via imported targets. This allows our dependents to
 -  # get our dependencies transitively.
 -  list(APPEND CURL_LIBS ZLIB::ZLIB)
 +option(CURL_ZLIB "Using zlib" NO)
-+set(HAVE_LIBZ NO)
++set(CURL_HAVE_ZLIB NO)
 +if(CURL_ZLIB)
 +    find_package(zlib CONFIG REQUIRED)
-+    set(HAVE_LIBZ YES)
++    set(CURL_HAVE_ZLIB YES)
 +    # Depend on ZLIB via imported targets. This allows our dependents to
 +    # get our dependencies transitively.
 +    list(APPEND CURL_LIBS zlib::zlib)
@@ -162,29 +162,29 @@ index c0d5724..77abc34 100644
  endif()
  
  # Check function in an OpenSSL-like TLS backend.
-@@ -995,7 +1004,7 @@ macro(curl_openssl_check_exists)
+@@ -1045,7 +1054,7 @@ macro(curl_openssl_check_exists)
    if(USE_OPENSSL)
      list(APPEND CMAKE_REQUIRED_LIBRARIES OpenSSL::SSL OpenSSL::Crypto)
-     if(HAVE_LIBZ)
+     if(CURL_HAVE_ZLIB)
 -      list(APPEND CMAKE_REQUIRED_LIBRARIES ZLIB::ZLIB)
 +      list(APPEND CMAKE_REQUIRED_LIBRARIES zlib::zlib)
      endif()
      if(WIN32)
        list(APPEND CMAKE_REQUIRED_LIBRARIES "bcrypt")  # for OpenSSL/LibreSSL BCryptGenRandom()
-@@ -1006,10 +1015,10 @@ macro(curl_openssl_check_exists)
+@@ -1056,10 +1065,10 @@ macro(curl_openssl_check_exists)
      endif()
    endif()
    if(USE_WOLFSSL)
 -    list(APPEND CMAKE_REQUIRED_LIBRARIES CURL::wolfssl)
 +    list(APPEND CMAKE_REQUIRED_LIBRARIES wolfssl::wolfssl)
      list(APPEND CMAKE_REQUIRED_DEFINITIONS "-DWOLFSSL_OPTIONS_IGNORE_SYS")
-     if(HAVE_LIBZ)
+     if(CURL_HAVE_ZLIB)
 -      list(APPEND CMAKE_REQUIRED_LIBRARIES ZLIB::ZLIB)  # Public wolfSSL headers also require zlib headers
 +      list(APPEND CMAKE_REQUIRED_LIBRARIES zlib::zlib)  # Public wolfSSL headers also require zlib headers
      endif()
      list(APPEND CMAKE_REQUIRED_DEFINITIONS "-DHAVE_UINTPTR_T")  # to pull in stdint.h (as of wolfSSL 5.5.4)
    endif()
-@@ -1109,14 +1118,10 @@ endif()
+@@ -1158,14 +1167,10 @@ endif()
  
  option(USE_PROXY_HTTP3 "Enable HTTP/3 proxy support (experimental)" OFF)
  
@@ -202,7 +202,7 @@ index c0d5724..77abc34 100644
  endif()
  
  option(USE_NGTCP2 "Use ngtcp2 and nghttp3 libraries for HTTP/3 support" OFF)
-@@ -1861,31 +1866,8 @@ if(CURL_CODE_COVERAGE)
+@@ -1907,31 +1912,8 @@ if(CURL_CODE_COVERAGE)
    list(APPEND CURL_LIBS ${CURL_COVERAGE_LIBS})
  endif()
  
@@ -220,7 +220,7 @@ index c0d5724..77abc34 100644
 -    set_target_properties(CURL::OpenSSL_Crypto PROPERTIES INTERFACE_LINK_LIBRARIES OpenSSL::Crypto)
 -    list(APPEND CURL_LIBS CURL::OpenSSL_Crypto)
 -  endif()
--  if(HAVE_LIBZ AND TARGET ZLIB::ZLIB)
+-  if(CURL_HAVE_ZLIB AND TARGET ZLIB::ZLIB)
 -    add_library(CURL::ZLIB INTERFACE IMPORTED)
 -    set_target_properties(CURL::ZLIB PROPERTIES INTERFACE_LINK_LIBRARIES ZLIB::ZLIB)
 -    list(APPEND CURL_LIBS CURL::ZLIB)
@@ -236,7 +236,7 @@ index c0d5724..77abc34 100644
  
  if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")  # MSVC but exclude clang-cl
    set_property(DIRECTORY APPEND PROPERTY COMPILE_OPTIONS "-MP")  # Parallel compilation
-@@ -2473,6 +2455,41 @@ if(NOT CURL_DISABLE_INSTALL)
+@@ -2504,6 +2486,41 @@ if(NOT CURL_DISABLE_INSTALL)
    include(CPack)
  endif()
  
@@ -279,7 +279,7 @@ index c0d5724..77abc34 100644
  set(_cmake_sysroot "")
  if(CMAKE_OSX_SYSROOT)
 diff --git a/lib/CMakeLists.txt b/lib/CMakeLists.txt
-index c202a6c..a29684b 100644
+index 59b5409..4c264f3 100644
 --- a/lib/CMakeLists.txt
 +++ b/lib/CMakeLists.txt
 @@ -59,32 +59,6 @@ if(CURL_BUILD_TESTING)
@@ -344,13 +344,13 @@ index c202a6c..a29684b 100644
  if(CURL_ENABLE_EXPORT_TARGET)
    if(NOT CURL_DISABLE_INSTALL AND BUILD_STATIC_LIBS)
 diff --git a/lib/content_encoding.c b/lib/content_encoding.c
-index 0feecce..1c809b3 100644
+index cd85a8c..a33c82c 100644
 --- a/lib/content_encoding.c
 +++ b/lib/content_encoding.c
 @@ -27,7 +27,7 @@
  #include "curlx/dynbuf.h"
  
- #ifdef HAVE_LIBZ
+ #ifdef CURL_HAVE_ZLIB
 -#include <zlib.h>
 +#include <zlib/zlib.h>
  #endif
@@ -366,13 +366,13 @@ index 0feecce..1c809b3 100644
  
  #include "connect.h"
 diff --git a/lib/version.c b/lib/version.c
-index ec796e8..890e72e 100644
+index 882690a..d63fea2 100644
 --- a/lib/version.c
 +++ b/lib/version.c
 @@ -47,7 +47,7 @@
  #endif
  
- #ifdef HAVE_LIBZ
+ #ifdef CURL_HAVE_ZLIB
 -#include <zlib.h>
 +#include <zlib/zlib.h>
  #endif
@@ -388,7 +388,7 @@ index ec796e8..890e72e 100644
  
  #ifdef USE_GSASL
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 1f76839..42791bc 100644
+index 24a2477..f628b43 100644
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
 @@ -99,6 +99,7 @@ set_property(DIRECTORY APPEND PROPERTY INCLUDE_DIRECTORIES

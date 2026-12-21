@@ -9,7 +9,7 @@ endif()
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL git@github.com:curl/curl.git
-    REF 3163ec065643ba20709f190111f42c3e1fe95273
+    REF e84766b621302deca6061aa5687a24e73bfaabbe
     PATCHES
         001-dependencies-and-installation.patch
         002-wolfssl-bio-retry-flags.patch # until it is fixed upstream

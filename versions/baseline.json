@@ -873,7 +873,7 @@
         },
         "curl":
         {
-            "baseline": "8.23.0",
+            "baseline": "8.24.0",
             "port-version": 0
         },
         "datachannel":
