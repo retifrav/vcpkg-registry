@@ -53,6 +53,7 @@ A personal vcpkg git registry (`retifrav/vcpkg-registry`), consumed through a `v
 - On a wolfSSL update, diff the `add_option` defaults in its `CMakeLists.txt` against the previous version. The option descriptions are not reliable about defaults.
 - badssl.com randomly resets any connection whose ClientHello spans more than one TCP segment, and with a post-quantum key share both back ends send about 1.5 KB. `badssl()` in the test script repeats those requests, so a reset there is never a reason to make the ClientHello smaller in a port.
 - In the `wolfssl` port `WOLFSSL_MLKEM` and `WOLFSSL_CURVE25519` are unconditional and belong together, so don't turn either back into a feature. Without Curve25519 every server answers the ML-KEM key share with a HelloRetryRequest, and there is no post-quantum key exchange at all.
+- `WOLFSSL_SESSIONCERTS` is unconditional too, so don't drop it to save memory: curl since 8.24.0 requires the peer's certificate after every handshake, and on a resumed session wolfSSL has it only with that option, so without it every resumed curl connection fails with exit `60`.
 
 ## Versions database
 

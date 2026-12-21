@@ -82,6 +82,13 @@ vcpkg_cmake_configure(
         # the connection with `INVALID_PARAMETER` (for example on httpbingo.org), also
         # the original `./configure --enable-curl` enables it too
         -DWOLFSSL_TICKET_NONCE_MALLOC=yes
+        # keeps the peer's certificate chain in the session, so that a resumed session still has
+        # the certificate, which `wolfSSL_get_peer_certificate()` returns only with it. cURL 8.24.0
+        # requires it after every handshake when verifying the peer, so without this every resumed
+        # connection fails with `unable to get peer certificate` (exit 60). It makes the static
+        # session cache bigger: each of its 33 entries gets room for two chains (the second one
+        # because of `WOLFSSL_ALT_CERT_CHAINS`) of 9 certificates of 2 KB, `.bss` 50 KB -> 1.27 MB
+        -DWOLFSSL_SESSIONCERTS=yes
         # these are also enabled by `WOLFSSL_TPM`, but set explicitly to not depend on that
         -DWOLFSSL_AESKEYWRAP=yes # also sets `WOLFSSL_AES_DIRECT`
         -DWOLFSSL_CERTGEN=yes

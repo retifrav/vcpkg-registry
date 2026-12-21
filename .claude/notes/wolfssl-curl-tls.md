@@ -24,6 +24,21 @@ printf '#include <wolfssl/options.h>\n#include <wolfssl/ssl.h>\n' | gcc -E -dM -
 
 When checking TLS behaviour by hand, look at curl's exit code and not only the `-v` output: the verbose log still shows a completed handshake when the connection fails afterwards.
 
+## Session certificates
+
+curl 8.24.0 requires the peer's certificate after every successful handshake when it verifies the peer (*`51336038` "wolfssl: require a peer certificate when verifying", the fix of CVE-2026-115528, in `lib/vtls/wolfssl.c`*), resumed sessions included. A resumed handshake has no Certificate message, and `wolfSSL_get_peer_certificate()` (*`src/ssl_api_cert.c`*) then falls back to the chain stored in the session, which exists only with `SESSION_CERTS`. Its CMake option `WOLFSSL_SESSIONCERTS` defaults to `no`, and neither autoconf's `--enable-curl` nor CMake's `WOLFSSL_ASIO` turns it on (*autoconf's `--enable-asio`, `--enable-haproxy`, `--enable-stunnel`, `--enable-hitch`, `--enable-jni` and `--enable-libest` do*). So with `wolfssl` 5.9.4#1 every resumed connection of curl 8.24.0 failed with `unable to get peer certificate` (exit `60`), TLS 1.3 tickets and TLS 1.2 session IDs alike, while 8.23.0 with the same wolfSSL and 8.24.0 with OpenSSL resumed. In the suite it was the "TLS 1.3 session is reused on a new connection" check, and it failed only now and then (*1 of 5 and 5 of 10 tries against httpbingo.org on 2026-12-21, and none of 10 later that day*), as httpbingo.org does not resume every session. 5.9.4#2 sets the option, which reaches `options.h` (*`#cmakedefine SESSION_CERTS`*), and curl's `wolfssl` feature requires that port version.
+
+A server that resumes every session it can makes the check deterministic, and its status page says `New` or `Reused`:
+
+```sh
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 1 -subj /CN=localhost -addext subjectAltName=DNS:localhost -keyout <scratch>/key.pem -out <scratch>/cert.pem
+openssl s_server -quiet -www -accept 127.0.0.1:4443 -cert <scratch>/cert.pem -key <scratch>/key.pem -naccept 2 & serverPid=$!
+<curl> -sS --http1.1 -H 'Connection: close' --tlsv1.3 --cacert <scratch>/cert.pem https://localhost:4443/ https://localhost:4443/ | rg -o '^(New|Reused), [^,]*'
+kill $serverPid
+```
+
+With 5.9.4#2 that printed `New, TLSv1.3` and `Reused, TLSv1.3` with exit 0, and the same for `--tlsv1.2 --tls-max 1.2`, while with 5.9.4#1 the second request failed with exit 60. The price is memory: each of the 33 entries of wolfSSL's static session cache gets room for two chains (*the second one because of `WOLFSSL_ALT_CERT_CHAINS`*) of `MAX_CHAIN_DEPTH` (*9*) certificates of `MAX_X509_SIZE` (*2048*) bytes, so the `.bss` of `libwolfssl.a` grew from 50 KB to 1.27 MB (*`size -t`, x64-linux Release, 1 219 424 bytes against the computed 1 219 152*). Rejected: a curl patch that skips the check when `wolfSSL_session_reused()` is true, as it would change a CVE fix; with the option wolfSSL does what OpenSSL does, whose `SSL_get_peer_certificate()` returns the certificate of the session on resumption.
+
 ## Large ClientHellos and badssl.com resets
 
 badssl.com (TLS 1.2 only, 104.154.89.105) intermittently resets a connection whose ClientHello arrives in more than one TCP segment, whatever the client and whatever is in it. The reset comes one round trip after the ClientHello, and curl reports `35` with `Recv failure: Connection reset by peer`. It is the server bug class described at https://tldr.fail/ (a single `read()` for the ClientHello). A post-quantum hybrid key share (1216 bytes for `X25519MLKEM768`) is what pushes a ClientHello over one segment, so every client that sends one is affected, a stock distribution curl included.
