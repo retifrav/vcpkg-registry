@@ -15,12 +15,33 @@
 - [Dawn version hash](#dawn-version-hash)
 - [Error injection](#error-injection)
 - [GCC fixes](#gcc-fixes)
+- [Vulkan driver IDs](#vulkan-driver-ids)
+- [Testing the installed port](#testing-the-installed-port)
+    - [Feature sets](#feature-sets)
+    - [The consumer](#the-consumer)
+    - [Driver workaround tests](#driver-workaround-tests)
 
 <!-- /MarkdownTOC -->
 
 ## Which commit to use for a new version
 
-It would probably be okay to just take the latest to the date commit from `main` branch, but just in case it is better to pick the lastest from one of the recent `chromium` branches. For example, on 2026-04-20 the most fresh branch was `chromium/7802`, from which the commit hash was `afd3d886e5dca11c148021ea7ccf0f221c3abb2e`.
+Take the Dawn commit that the newest Chrome Stable release was built from, or the head of that release's branch, when the branch has cherry-picks after that commit that change code the port builds. Dawn has no releases and no release tags: dawn.googlesource.com has no tags at all, and the `vYYYYMMDD.HHMMSS` tags of the GitHub mirror are nightly builds of `main` (*"provided as a best-effort service", made by `.github/workflows/release.yml`*), none of them on a release branch (*the `emdawnwebgpu` port takes its package from those, see its `_notes.md`*). A Chrome release is what gets tested and gets the security cherry-picks, so its Dawn commit is the closest thing to a released version. A `chromium/<number>` branch that no milestone uses is only a snapshot of `main` and no better than `main` itself (*`chromium/8192` and `chromium/8223`, and `chromium/7802`, from which version `2026.4.19` was taken on 2026-04-20, as `afd3d886e5dca11c148021ea7ccf0f221c3abb2e`*). Chromium's dashboard tells which branch is a milestone's, and which Dawn commit each Chrome version was built from (*`hashes.dawn`*). The `git log` needs a commit-only clone of upstream (*`git clone --bare --filter=tree:0 https://dawn.googlesource.com/dawn dawn.git`, 18 MB, under a minute*):
+
+``` sh
+$ curl -s 'https://chromiumdash.appspot.com/fetch_milestones?only_branched=true' | jq -c '.[] | select(.schedule_active) | {milestone, chromium_branch, schedule_phase}'
+$ curl -s 'https://chromiumdash.appspot.com/fetch_releases?channel=Stable&platform=Windows&num=6' | jq -r '.[] | "\(.version) \(.hashes.dawn)"'
+$ git -C dawn.git log --format='%h %cs %s' <Dawn commit of the newest Stable>..chromium/<its branch>
+```
+
+Whether a cherry-pick matters is mostly a judgement, as the crbugs of security fixes stay restricted for months: take the head when a cherry-pick after the Stable commit fixes code that the port builds (*`5814f491` in tint's GLSL writer*), and stay on the Stable commit when they change only what the port does not use (*`DEPS`, tests, CTS expectations, the OpenGL backend*). A milestone that is still in Beta (*M161, `chromium/8219`, on 2026-12-21*) is not taken. The fetch with `platform=Linux` can lag behind: on 2026-12-21 it had nothing newer than Chrome 159, while Windows, Mac and Android had 160.
+
+Version `2026.12.17` is `90645887` (*`906458871d19b28c4a6f518dfd441be46c32f1ba`*) on `chromium/8195`, the release branch of Chrome 160. That branch is `chromium/8192` plus 4 commits of `main` up to where it was made (*a V8 and an ANGLE roll, a Kotlin test fix and `edffdfe2` "D3D11: Cap maxStorageBufferBindingSize to 2 GiB - 4"*), followed by the cherry-picks of fixes from `main` (*`[M160]` in their subjects*), 21 of them up to `90645887`. On 2026-12-21 Chrome Stable was 160.0.8195.45 for Windows and Mac and 160.0.8195.60 for Android, all three built from `483bcc46`. The two commits after it are `5814f491`, which extends a member key length check of tint's GLSL writer to workgroup variables, and `90645887`, which only moves the DXC pin in `DEPS` that the port does not use, so by the rule above the `REF` is `90645887`. The branch got one more cherry-pick after that, `cd843746` (*2026-12-18*), which changes nothing but `webgpu-cts/expectations.txt`, so the `REF` stays.
+
+A `chromium/<number>` branch starts as a snapshot of `main`, and the one that becomes the release branch of a Chrome milestone then gets the cherry-picks for that milestone, so its head can have fixes that a newer snapshot of `main` has as well, but an older one does not. `git branch --contains <commit>` in the clone tells which branch has a cherry-pick, and Chromium's dashboard which milestone a branch is (*on 2026-12-21: `chromium/8219` is M161, `chromium/8195` M160, `chromium/8154` M159, `chromium/8078` M156, `chromium/7871` M150*). A branch with a suffix (*`chromium/8195_48`*) is an earlier point of such a release branch, frozen when a Chrome build was made from it (*`chromium/8195_48` and `_64` both point at `483bcc46`*). The version is the date of the commit in UTC (*`afdeef94` of 2026-11-28 16:57 −0800 is `2026.11.29`, and `90645887` of 2026-12-16 18:26 −0800 is `2026.12.17`*).
+
+`main` removes the polyfills of the AMD Mesa < 25.3 workaround (*`f3b09eff` "[tint] Remove AMD Mesa < 25.3 float unary polyfills", 2026-12-07*), which `chromium/8195` does not have, but `chromium/8223` and later snapshots of `main` do. This registry assumes a current Mesa, so a `REF` with that commit needs no patch to keep them, only the `amd-float-unary` case of `tests/dawn/` goes (*see [testing the installed port](#testing-the-installed-port)*).
+
+After picking the commit, check whether `003-vulkan-headers-older-driver-ids.patch` is still needed (*see [Vulkan driver IDs](#vulkan-driver-ids)*), and test the installs of the new version (*see [testing the installed port](#testing-the-installed-port)*).
 
 ## Dawn and tint relations
 
@@ -38,7 +59,7 @@ With Emscripten's default stack of 64 KB, tint overflows it in a Release build: 
 
 Upstream derives the tint readers/writers from the enabled backends (*`TINT_BUILD_SPV_WRITER` defaults to `DAWN_ENABLE_VULKAN` and so on*), but `vcpkg_check_features()` passes an explicit `OFF` for every feature that is not set, so those defaults never apply. When something Dawn needs is missing, Dawn still builds and installs, and only the consuming project fails, at link time (*because Dawn is a static library*) or at runtime. So unless Dawn is skipped, the portfile fails early when any of these is missing:
 
-| Feature | Required when | Why (as of `chromium/8192`) |
+| Feature | Required when | Why (as of `chromium/8195`) |
 |-|-|-|
 | `wgsl-reader` | always | `src/dawn/native/ShaderModule.cpp` calls `tint::wgsl::reader::Parse()` unconditionally |
 | `wgsl-writer` | with `spv-reader` | SPIR-V shader modules are converted to WGSL with `tint::wgsl::writer::ProgramFromIR()` |
@@ -46,7 +67,7 @@ Upstream derives the tint readers/writers from the enabled backends (*`TINT_BUIL
 | `hlsl-writer` | Windows | D3D11 and D3D12 backends are always enabled on Windows and use the HLSL writer unconditionally |
 | `msl-writer` | macOS, iOS | Metal backend is always enabled on Apple platforms |
 
-The platform-specific ones are also default features for their platforms, as is `wgsl-reader` everywhere but Emscripten, so a plain `dawn` dependency builds. On a version update, check these again: grep `src/dawn/native` for `TINT_BUILD_` and for calls into `tint::<language>::reader`/`writer`. From `chromium/7977` to `chromium/8192` nothing changed there but names (*such as `ArrayLengthFromUniformOptions` becoming `ArrayLengthFromImmediateOptions` in the HLSL and GLSL writers*), and upstream added no reader or writer options.
+The platform-specific ones are also default features for their platforms, as is `wgsl-reader` everywhere but Emscripten, so a plain `dawn` dependency builds. On a version update, check these again: grep `src/dawn/native` for `TINT_BUILD_` and for calls into `tint::<language>::reader`/`writer`. From `chromium/7977` to `chromium/8192` nothing changed there but names (*such as `ArrayLengthFromUniformOptions` becoming `ArrayLengthFromImmediateOptions` in the HLSL and GLSL writers*), and upstream added no reader or writer options. From `chromium/8192` to `chromium/8195` nothing changed there at all (*the `TINT_BUILD_` names and the reader and writer calls in `src/dawn/native`, and the `TINT_BUILD_` options of the CMake files, compared on 2026-12-21*).
 
 On Linux the only GPU backends are Vulkan and OpenGL, and the port disables OpenGL (*`DAWN_ENABLE_DESKTOP_GL`/`DAWN_ENABLE_OPENGLES`*), so without the `vulkan` feature Dawn there has only the Null backend, which is fine for headless use but finds no real GPU adapter.
 
@@ -209,3 +230,59 @@ Port versions 1 and 2 of 2026.4.19 carried `004-gcc-build-fixes.patch` with two 
 
 - `97fb4fc18c5c0ad61335f9c782460820389b2e5f` (2026-06-02), `type_matchers.h`: `MatchVec<N>` and `MatchMat<C, R>` become `constexpr`. Without it the generated `src/tint/lang/core/intrinsic/data.cc` fails with `call to non-'constexpr' function 'bool tint::core::intrinsic::MatchVec(...) [with unsigned int N = 2]' [-Winvalid-constexpr]`, an error because the project compiles with `-pedantic-errors`. It was reported on Arch Linux on 2026-11-30, and GCC 14.2 compiles the same file without the fix.
 - `ityp_array.h`: `operator==` is written out instead of `= default`, because GCC fails on it when `ityp::array` is instantiated with `ObjectStore` (*Dawn Wire's `PerObjectType<ObjectStore>`, which is built regardless of features*). Upstream added this in `c6796264c02a635939615fe520e4dcf9fe68525d` (2026-06-02), lost it again in `88648fc0694cfe66e74cc576f1f2f60d4eb2072a` (2026-09-01) and restored it in `a37014407e3f71b82301abaaa389eaa353fed30d` (2026-09-04). `chromium/7977` branched off in between the first two, so it has the fix; a base commit that contains `88648fc0694cfe66e74cc576f1f2f60d4eb2072a` but not `a37014407e3f71b82301abaaa389eaa353fed30d` would need it again (*check with `git merge-base --is-ancestor`*).
+
+## Vulkan driver IDs
+
+`VulkanDeviceInfo::IsMesaDriver()` in `src/dawn/native/vulkan/VulkanInfo.cpp` came with the fix of CVE-2026-153232 (*`572233b5` on `main`, and its cherry-pick `81d24661` in `chromium/8195`*). It lists every `VkDriverId` in a `switch` without a `default`, so that the compiler warns about a new one, and that includes `VK_DRIVER_ID_APEX`, `VK_DRIVER_ID_NIKKI` and `VK_DRIVER_ID_MOMOTEN`, which Vulkan-Headers 1.4.366 added, and `VK_DRIVER_ID_AURORA_BOREALIS` of 1.4.367. Upstream builds against the Vulkan-Headers of its `DEPS` (*`d277a0a3` at `chromium/8195`*), while the `vulkan-headers` port is `vulkan-sdk-1.4.363.0`, as are the other Vulkan SDK ports of this registry (*`vulkan-utility-libraries`, `spirv-headers`, `spirv-tools`, `glslang`, `spirv-cross`*), and its `vulkan_core.h` ends the list at `VK_DRIVER_ID_RESERVED_31`. Without a patch the `vulkan` feature fails with `'VK_DRIVER_ID_APEX' was not declared in this scope`, and the same with the three others.
+
+`003-vulkan-headers-older-driver-ids.patch` wraps those case labels in `#if VK_HEADER_VERSION >= 366` and `>= 367`, the way later snapshots of `main` (*`chromium/8223`*) guard the newer `VK_DRIVER_ID_MESA_DORAJI` (*`>= 371`*). With older headers a driver that reports one of those IDs falls out of the `switch` to `gpu_info::IsMesa(vendorID)` below it, which is true only for Mesa's own vendor ID (*`0x10005`*), so the answer is the same `false` that the `switch` gives. Nothing else in `chromium/8195` needs newer headers, as the `vulkan` feature builds with the patch against the installed 1.4.363 headers.
+
+On a version update, drop the patch when the `vulkan-headers` port is 1.4.367 or newer. Otherwise check whether it still applies and whether upstream has listed more IDs than the port's headers have (*the build fails as above*), and guard those as well.
+
+## Testing the installed port
+
+The port builds neither Dawn's nor tint's tests (*`DAWN_BUILD_TESTS` and `TINT_BUILD_TESTS` are off*), so a version is tested with consumers of the installed port: the two programs of `tests/dawn/`. `dawn-test` is the smoke test of the package (*every tint writer, and shader modules and compute pipelines on every adapter*), and `dawn-workaround-tests` runs upstream's regression tests of Dawn's driver workarounds, rewritten against the installed API, with `run-workaround-tests.py` running each of them with the workaround at its default, forced on and forced off. Both build from the registry with the preset, or against any install of the port with `CMAKE_PREFIX_PATH` (*see its `README.md`*), which is how two versions are compared.
+
+### Feature sets
+
+Install each set before and after the change, in classic mode with scratch roots and `--overlay-ports` (*the working tree's `ports/`, and `git archive HEAD ports` for the version before*). The sets that cover the port:
+
+- `dawn[vulkan,glsl-writer,hlsl-writer,msl-writer,spv-writer]`, the `vulkan;all-writers` features of `tests/dawn/vcpkg.json`, which the workaround tests need
+- plain `dawn`, the default features
+- `dawn[core,skip-building-dawn,spv-reader,spv-writer,wgsl-reader,wgsl-writer,glsl-writer,hlsl-writer,msl-writer]`, tint only with every reader and writer
+- `dawn` for `decovar-wasm32-emscripten-pthreads` (*with `--overlay-triplets=triplets`*), tint only as well
+
+Then build `tests/dawn` against each install with `-DCMAKE_PREFIX_PATH=<scratch>/installed/<triplet>` (*and for WebAssembly with `-DCMAKE_TOOLCHAIN_FILE=toolchains/emscripten-pthreads.cmake` and `-DCMAKE_FIND_ROOT_PATH` set to the same folder, as the toolchain looks for packages only under the find root*), and run `dawn-test` (*under Node.js for WebAssembly*). Compare the installed `include/` of the two versions (*`diff -r`*) and check the exported targets as described in [installed targets](#installed-targets).
+
+From 2026.11.29 to 2026.12.17 (*the `vulkan` set, 2026-12-21*) the installed files of `lib/` and `share/Dawn/` and the exported targets stayed the same, and the headers changed by additions only: `dawn::native::opengl::MakeGLCurrent()` in `dawn/native/OpenGLBackend.h`, new options of the tint writers (*all of them `false` by default*) and three new headers of the SPIR-V writer's `raise/` transforms, which came with the `[M160]` cherry-picks.
+
+### The consumer
+
+What `tests/dawn/src/workarounds/main.cpp` is built on, for changing it or for writing a consumer of another kind:
+
+- only the installed headers and targets: `find_package(Dawn CONFIG REQUIRED)`, the targets of `usage` (*`dawn::dawncpp_headers`, `dawn::dawn_native`, `dawn::dawn_proc`*), C++20 (*see [C++20 in consuming projects](#c20-in-consuming-projects)*), and `-rdynamic`, which gives the frames of the consumer, the statically linked Dawn included, their names in a `backtrace_symbols_fd()` backtrace
+- `dawnProcSetProcs(&dawn::native::GetProcs())` first, then a `dawn::native::Instance` and `EnumerateAdapters()` with `backendType` set to Vulkan. With the driver pinned (*`VK_DRIVER_FILES`*) there is exactly one adapter, and the consumer refuses to run otherwise, as with nothing pinned it gets lavapipe and the GPU. Lavapipe is a normal adapter (*vendor `mesa`, device `llvmpipe`, vendor ID `0x10005`, adapter type CPU*), with no `forceFallbackAdapter`
+- an adapter creates one device only (*a second `CreateDevice()` fails with "adapter is 'consumed'"*), so run one device per process, or enumerate the adapters again for every device
+- request `ShaderF16` when the adapter has it, as upstream's tests do, or their `f16` parts are skipped
+- toggles go into a `wgpu::DawnTogglesDescriptor` (*`enabledToggles`/`disabledToggles`*) chained to the device descriptor. `dawn::native::Instance::GetToggleInfo()` tells whether the version knows a toggle, and `dawn::native::GetTogglesUsed(device)` whether it is on. A toggle that the version does not know is ignored without a message on either logging callback, so print what both functions say in every run
+- logging: `dawn::native::DawnInstanceDescriptor::SetLoggingCallback()` in the instance descriptor, and `SetLoggingCallback()` on the device. The `dump_shaders` toggle sends the generated shaders to the device's callback: the WGSL as an info message, and the SPIR-V disassembly when Dawn was built with `DAWN_ENABLE_SPIRV_VALIDATION`, which is on with the Vulkan backend
+- errors: `SetUncapturedErrorCallback()` and `SetDeviceLostCallback()` on the device descriptor, and a run with any of them fails
+- read back with `CopyBufferToBuffer()` into a `MapRead` buffer and `MapAsync()` with `wgpu::CallbackMode::AllowProcessEvents`, then call `wgpuInstanceProcessEvents()` in a loop with a 1 ms sleep and a deadline, as lavapipe is slow. A test that reads nothing back waits for `OnSubmittedWorkDone()` the same way
+- there is no `gdb` in the container, so a driver crash shows only in the backtrace of the consumer's `SIGSEGV` handler (*library and offset per frame; `libvulkan_lvp.so` is stripped*). When `/proc/sys/kernel/core_pattern` starts with `|`, the host kernel hands every crash dump to the host, where the container cannot remove it, which is why the runner turns core dumps off for every run
+
+### Driver workaround tests
+
+Many of Dawn's fixes are workarounds for driver bugs, behind toggles that Dawn turns on per vendor and driver version, and upstream adds a regression test to most of them, in `src/dawn/tests/end2end/`. Those of the Vulkan workarounds that apply on Linux are compute shaders with an expected result (*as of `chromium/8195`*), so `dawn-workaround-tests` has each of them as a case (*in `tests/dawn/src/workarounds/cases.cpp`, the list of cases is in its `README.md`*):
+
+| Toggle | On by default for | CVE | Upstream tests |
+|-|-|-|-|
+| `vulkan_disguise_transpose_matrix_multiply` | Mesa before 27 (*`IsMesaDriver()`*) | CVE-2026-153232 | `ShaderMatrixLowering.cpp`: `TransposeTimesTranspose` |
+| `polyfill_pow` | Qualcomm | CVE-2026-153241 | `PolyfillBuiltinSimpleTests.cpp`: `Pow`; `ShaderTests.cpp`: `PowZeroStepConstantFolding` |
+| `vulkan_guard_control_flow_conditions` | Mali | CVE-2026-153134 | `ShaderTests.cpp`: `F16VectorCompareZeroBoolPhi`, `F16VectorCompareZeroBoolPhi_NegatedEarlyReturn`, `F16VectorCompareZeroU32Phi`, `F16VectorCompareZeroU32Phi_Switch` |
+| `vulkan_fork_explicit_layout_matrix_structs` | PowerVR | CVE-2026-153324 | `ShaderTests.cpp`: `PrivateStructWithNullMatrixInitializer` |
+| `enable_integer_range_analysis_in_robustness` | the default of Dawn's platform (*on*), and the fix forces it off on AMD Mesa | CVE-2026-153297 | `ShaderTests.cpp`: `ConstantStoreToStructArrayInUnreachableBranch` |
+| `spirv_polyfill_float_negation`, `spirv_polyfill_float_abs` | AMD Mesa before 25.3 | CVE-2025-14765 | `PolyfillBuiltinSimpleTests.cpp`: `PolyfillFloatUnary` |
+
+- the tests are found by the crbug IDs of the fixes and by the toggle names, in one pass over the tests in the source tarball that the install leaves in the download cache: `tar -xzf ~/.cache/vcpkg/downloads/dawn-<REF>.tar.gz --wildcards 'src/dawn/tests/*' --to-command='grep -nH --label="$TAR_FILENAME" -E "<crbug>|<toggle>|…" - || true'`. On an update, look for the tests of new workarounds the same way and add them as cases, and check that the toggles above still exist: a workaround that upstream drops takes its toggle along, as `f3b09eff` does with the AMD Mesa one (*see [which commit to use](#which-commit-to-use-for-a-new-version)*), and then its case goes as well
+- run the runner with the same drivers on the builds against the install before and after the change, and diff the results. On a GPU it skips the runs that can crash the driver, unless it gets `--allow-gpu-crash`, which is for the user to decide, as a crash can hang or reset the GPU that drives the display
+- 2026.12.17 against 2026.11.29 on 2026-12-21 (*x64-linux, lavapipe of Debian's Mesa 25.0.7 and the host's NVIDIA GPU, an RTX 2080 with driver 620.85.02*): with 2026.12.17 all 60 runs but one pass on both drivers, and lavapipe crashes in `matrix` with the toggle forced off (*`signal 11 in libvulkan_lvp.so`*), which is the driver bug that the toggle works around. 2026.11.29 crashes lavapipe in the default run of `matrix` already, and it knows none of the toggles of `matrix`, `pow`, `pow-zero-step`, the four `mali-*` cases and `powervr-private-struct` (*they came with the `[M160]` cherry-picks*), so their forced runs are skipped. The `radv-range-analysis` and `amd-float-unary` lines are the same for both versions. Nothing was skipped on the GPU, as none of its runs goes without a workaround that Dawn's gates apply there

@@ -1,0 +1,22 @@
+diff --git a/src/dawn/native/vulkan/VulkanInfo.cpp b/src/dawn/native/vulkan/VulkanInfo.cpp
+index def0654..15114f6 100644
+--- a/src/dawn/native/vulkan/VulkanInfo.cpp
++++ b/src/dawn/native/vulkan/VulkanInfo.cpp
+@@ -121,10 +121,17 @@ bool VulkanDeviceInfo::IsMesaDriver() const {
+             case VK_DRIVER_ID_VULKAN_SC_EMULATION_ON_VULKAN:
+             case VK_DRIVER_ID_APE_SOFT:
+             case VK_DRIVER_ID_RESERVED_31:
++            // (vcpkg) Vulkan-Headers 1.4.366 and 1.4.367 added these IDs, while the
++            // vulkan-headers port can be older, so they are guarded as later upstream versions
++            // guard VK_DRIVER_ID_MESA_DORAJI; see ports/dawn/_notes.md.
++#if VK_HEADER_VERSION >= 366
+             case VK_DRIVER_ID_APEX:
+             case VK_DRIVER_ID_NIKKI:
+             case VK_DRIVER_ID_MOMOTEN:
++#endif
++#if VK_HEADER_VERSION >= 367
+             case VK_DRIVER_ID_AURORA_BOREALIS:
++#endif
+                 return false;
+         }
+     }

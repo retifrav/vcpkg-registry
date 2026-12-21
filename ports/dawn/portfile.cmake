@@ -40,7 +40,7 @@ if(NOT SKIP_BUILDING_DAWN)
     endif()
 endif()
 
-set(COMMIT_HASH "afdeef949122882257993ac2d154b64095949386") # chromium/8192
+set(COMMIT_HASH "906458871d19b28c4a6f518dfd441be46c32f1ba") # chromium/8195 (M160 release branch)
 vcpkg_from_git(
     OUT_SOURCE_PATH SOURCE_PATH
     URL https://dawn.googlesource.com/dawn
@@ -48,6 +48,10 @@ vcpkg_from_git(
     PATCHES
         001-dependencies-discovery-and-installation.patch
         #002-string-view-type.patch # if Abseil was built with C++ standard lower than C++17
+        # Vulkan backend, guards the driver IDs of Vulkan-Headers 1.4.366/1.4.367 in IsMesaDriver(),
+        # which came with the M160 cherry-pick of the CVE-2026-153232 fix (81d24661),
+        # because the vulkan-headers port is older. To be dropped when that port reaches 1.4.367
+        003-vulkan-headers-older-driver-ids.patch
 )
 
 # the Dawn version (used in cache keys) is the commit hash, which upstream takes from Git,
