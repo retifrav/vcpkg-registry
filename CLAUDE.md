@@ -99,6 +99,8 @@ vcpkg install '<port>[<features>]' --classic --binarysource=clear --overlay-port
 
 Portfiles fetch upstream over SSH, which cannot work in the container. Prefix the command with one scoped `GIT_CONFIG_KEY_n='url.https://github.com/<org>/.insteadOf'` / `GIT_CONFIG_VALUE_n='git@github.com:<org>/'` pair per upstream org of the port and its dependencies, with `GIT_CONFIG_COUNT` to match. Never use a blanket `git@github.com:` rewrite (see the global `CLAUDE.md`). A `REF` fetched before is cached as a tarball in `~/.cache/vcpkg/downloads/` and needs no rewrite. Consume the result from a scratch project with `-DCMAKE_PREFIX_PATH=<scratch>/installed/<triplet>`. `boringssl` cannot be built here.
 
+Ports that install Python packages with `x_vcpkg_get_python_packages()` (`dawn`, `tint`, `glad`, `mesa`) take them from `python-wheels/` in the download cache, and go to PyPI only for what is missing there, so with those wheels in place such a build needs no network either; see `ports/vcpkg-get-python-packages/_notes.md`.
+
 ### Tests
 
 `tests/<name>/` share `tests/_common/CMakePresets.json` and `tests/_common/vcpkg-configuration.json` through symlinks. `cmake --preset vcpkg-default-triplet && cmake --build --preset vcpkg-default-triplet` configures, builds and installs into `install/<preset>/`. That configuration pins the registry to a pushed `baseline` over SSH, so these projects test the registry as of that commit, not the working tree; the baseline there gets bumped (`Tests: Updated baseline`) when they should pick up newer ports.

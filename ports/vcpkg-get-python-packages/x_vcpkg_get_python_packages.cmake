@@ -1,5 +1,71 @@
 include_guard(GLOBAL)
 
+# (an addition of this registry, which upstream's module does not have, see _notes.md of this port)
+# pip keeps the wheels that it downloads in its own HTTP cache, but it still asks the package index
+# for the list of versions on every run, and it has no mode that would install from that cache
+# without the index, so offline the installation fails even with all the wheels cached. Instead,
+# the packages are installed without the index from a folder of wheels in the vcpkg downloads folder,
+# and only when that is not enough, the wheels are taken from the index and added to the folder.
+# The folder is never refreshed by itself: a package stays at the version that is already there
+# until its wheel is deleted
+function(z_vcpkg_get_python_packages_install)
+    cmake_parse_arguments(PARSE_ARGV 0 arg "" "PYTHON;LOGNAME" "ARGUMENTS")
+
+    set(WHEELS_DIR "${DOWNLOADS}/python-wheels")
+    file(MAKE_DIRECTORY "${WHEELS_DIR}")
+
+    # a failure here is expected when some of the wheels are not in the folder yet
+    execute_process(
+        COMMAND "${arg_PYTHON}" -I -m pip install --no-index --find-links "${WHEELS_DIR}" ${arg_ARGUMENTS}
+        WORKING_DIRECTORY "${CURRENT_BUILDTREES_DIR}"
+        OUTPUT_FILE "${CURRENT_BUILDTREES_DIR}/${arg_LOGNAME}-local-out.log"
+        ERROR_FILE "${CURRENT_BUILDTREES_DIR}/${arg_LOGNAME}-local-err.log"
+        RESULT_VARIABLE PIP_RESULT
+    )
+    if(PIP_RESULT EQUAL 0)
+        message(STATUS "Installed from the local wheels in ${WHEELS_DIR}")
+        return()
+    endif()
+
+    message(STATUS "Not everything is in ${WHEELS_DIR}, getting the wheels from the package index")
+    # `pip wheel` takes the dependencies too, and it builds a wheel when only a source package fits,
+    # so the installation from the folder never needs a build backend
+    set(NEW_WHEELS_DIR "${CURRENT_BUILDTREES_DIR}/${TARGET_TRIPLET}-wheels")
+    file(REMOVE_RECURSE "${NEW_WHEELS_DIR}")
+    vcpkg_execute_required_process(
+        COMMAND "${arg_PYTHON}" -I -m pip wheel --wheel-dir "${NEW_WHEELS_DIR}" ${arg_ARGUMENTS}
+        WORKING_DIRECTORY "${CURRENT_BUILDTREES_DIR}"
+        LOGNAME "${arg_LOGNAME}-download"
+    )
+    file(GLOB NEW_WHEELS "${NEW_WHEELS_DIR}/*.whl")
+    foreach(NEW_WHEEL IN LISTS NEW_WHEELS)
+        get_filename_component(WHEEL_NAME "${NEW_WHEEL}" NAME)
+        if(EXISTS "${WHEELS_DIR}/${WHEEL_NAME}")
+            continue()
+        endif()
+        # copied under a temporary name and then renamed, so that another build with the same downloads
+        # folder never sees an incomplete wheel (pip ignores files that do not end with `.whl`), and
+        # when that build has put the same wheel there first, its copy is kept
+        string(RANDOM LENGTH 8 TEMPORARY_SUFFIX)
+        set(TEMPORARY_WHEEL "${WHEELS_DIR}/${WHEEL_NAME}.${TEMPORARY_SUFFIX}.tmp")
+        file(COPY_FILE "${NEW_WHEEL}" "${TEMPORARY_WHEEL}")
+        file(RENAME "${TEMPORARY_WHEEL}" "${WHEELS_DIR}/${WHEEL_NAME}" NO_REPLACE RESULT RENAME_RESULT)
+        if(RENAME_RESULT STREQUAL "NO_REPLACE")
+            file(REMOVE "${TEMPORARY_WHEEL}")
+        elseif(NOT RENAME_RESULT STREQUAL "0")
+            file(REMOVE "${TEMPORARY_WHEEL}")
+            message(FATAL_ERROR "Could not add ${WHEEL_NAME} to ${WHEELS_DIR}: ${RENAME_RESULT}")
+        endif()
+    endforeach()
+    file(REMOVE_RECURSE "${NEW_WHEELS_DIR}")
+
+    vcpkg_execute_required_process(
+        COMMAND "${arg_PYTHON}" -I -m pip install --no-index --find-links "${WHEELS_DIR}" ${arg_ARGUMENTS}
+        WORKING_DIRECTORY "${CURRENT_BUILDTREES_DIR}"
+        LOGNAME "${arg_LOGNAME}"
+    )
+endfunction()
+
 function(x_vcpkg_get_python_packages)
     cmake_parse_arguments(PARSE_ARGV 0 arg "" "PYTHON_VERSION;PYTHON_EXECUTABLE;REQUIREMENTS_FILE;OUT_PYTHON_VAR" "PACKAGES")
 
@@ -110,15 +176,19 @@ function(x_vcpkg_get_python_packages)
     unset(ENV{PYTHONPATH})
     if(DEFINED arg_REQUIREMENTS_FILE)
         message(STATUS "Installing requirements from: ${arg_REQUIREMENTS_FILE}")
-        vcpkg_execute_required_process(COMMAND "${${arg_OUT_PYTHON_VAR}}" -I -m pip install -r ${arg_REQUIREMENTS_FILE}
-                                       WORKING_DIRECTORY "${CURRENT_BUILDTREES_DIR}"
-                                       LOGNAME "pip-install-requirements-file-${TARGET_TRIPLET}")
+        z_vcpkg_get_python_packages_install(
+            PYTHON "${${arg_OUT_PYTHON_VAR}}"
+            LOGNAME "pip-install-requirements-file-${TARGET_TRIPLET}"
+            ARGUMENTS -r "${arg_REQUIREMENTS_FILE}"
+        )
     endif()
     if(DEFINED arg_PACKAGES)
         message(STATUS "Installing Python packages: ${arg_PACKAGES}")
-        vcpkg_execute_required_process(COMMAND "${${arg_OUT_PYTHON_VAR}}" -I -m pip install ${arg_PACKAGES}
-                                       WORKING_DIRECTORY "${CURRENT_BUILDTREES_DIR}"
-                                       LOGNAME "pip-install-packages-${TARGET_TRIPLET}")
+        z_vcpkg_get_python_packages_install(
+            PYTHON "${${arg_OUT_PYTHON_VAR}}"
+            LOGNAME "pip-install-packages-${TARGET_TRIPLET}"
+            ARGUMENTS ${arg_PACKAGES}
+        )
     endif()
     message(STATUS "Setting up Python virtual environment finished")
     set(${arg_OUT_PYTHON_VAR} "${${arg_OUT_PYTHON_VAR}}" PARENT_SCOPE)
